@@ -35,15 +35,70 @@ namespace CamDisplay
 
         public override IList<SuiteCategory> Categories() => new[]
         {
-            Category("camera", "Camera", 0, null),
-            Category("display", "Display", 0, null),
-            Category("mac", "macOS", 2, () => SettingsRows.Extra != null),
+            Category("camera", "Camera", 0, null, ref _cameraIcon, CameraGlyph),
+            Category("display", "Display", 0, null, ref _displayIcon, DisplayGlyph),
+            Category("mac", "macOS", 2, () => SettingsRows.Extra != null, ref _macIcon, LaptopGlyph),
         };
 
-        private static SuiteCategory Category(string key, string label, int group, Func<bool> visible)
+        private static SuiteCategory Category(string key, string label, int group, Func<bool> visible, ref Texture2D icon, Func<Vector2, float> glyph)
         {
             IList<SuitePage> pages = new[] { new SuitePage { Key = key, Label = label } };
-            return new SuiteCategory { Key = key, Label = label, Group = group, Visible = visible, Pages = () => pages };
+            if (icon == null) icon = Glyph(glyph);
+            return new SuiteCategory { Key = key, Label = label, Group = group, Visible = visible, Pages = () => pages,
+                                       Icon = Background.FromTexture2D(icon) };
+        }
+
+        /* Rail icons, so the collapsed rail shows more than the open entry's marker. CamDisplay ships no images: they
+           are drawn white on clear for the rail's tint, 64 px stroked 3.5 px each side as Facet draws its own glyphs.
+           Shapes are written y down (the texture's rows run bottom-up). */
+        private static Texture2D _cameraIcon, _displayIcon, _macIcon;
+
+        // A video camera: the body, and the lens cone to its right.
+        private static float CameraGlyph(Vector2 p) => Min(Box(p, 25f, 32f, 17f, 13f, 4f),
+            Seg(p, 47f, 27f, 58f, 20f), Seg(p, 58f, 20f, 58f, 44f), Seg(p, 58f, 44f, 47f, 37f));
+
+        // A monitor on its stand.
+        private static float DisplayGlyph(Vector2 p) => Min(Box(p, 32f, 26f, 25f, 17f, 4f),
+            Seg(p, 32f, 43f, 32f, 52f), Seg(p, 21f, 54f, 43f, 54f));
+
+        // A laptop: the lid, and the base wider than it.
+        private static float LaptopGlyph(Vector2 p) => Min(Box(p, 32f, 28f, 20f, 14f, 3f), Seg(p, 6f, 48f, 58f, 48f));
+
+        private static float Min(params float[] d)
+        {
+            float m = float.MaxValue;
+            foreach (var v in d) if (v < m) m = v;
+            return m;
+        }
+
+        // Distance to a rounded rectangle's outline (centre, half extents, corner radius).
+        private static float Box(Vector2 p, float cx, float cy, float hx, float hy, float r)
+        {
+            var q = new Vector2(Mathf.Abs(p.x - cx) - (hx - r), Mathf.Abs(p.y - cy) - (hy - r));
+            return Mathf.Abs(new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - r);
+        }
+
+        private static float Seg(Vector2 p, float ax, float ay, float bx, float by)
+        {
+            var a = new Vector2(ax, ay);
+            var ab = new Vector2(bx, by) - a;
+            return Vector2.Distance(p, a + Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) * ab);
+        }
+
+        private static Texture2D Glyph(Func<Vector2, float> distance)
+        {
+            const int s = 64;
+            var t = new Texture2D(s, s, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave,
+            };
+            var px = new Color[s * s];
+            for (int y = 0; y < s; y++)
+                for (int x = 0; x < s; x++)
+                    px[y * s + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(4f - distance(new Vector2(x + 0.5f, s - y - 0.5f))));
+            t.SetPixels(px);
+            t.Apply(false, false);
+            return t;
         }
 
         public override void BuildPage(VisualElement panel, SuitePage page)
