@@ -32,6 +32,15 @@ static class CamDisplayTest
         s = CamSettings.FromJson("{...}", j => new CamSettings { Scale = 0f, Anchor = 12, CropL = 0.9f, CropR = 0.9f, BaseHeight = float.NaN, Width = 0 }, out bad);
         Check(!bad && s.Scale == 0.1f && s.Anchor == 8 && s.CropL + s.CropR <= 0.9501f && s.BaseHeight == 270f && s.Width == 1280,
               "out-of-range values from a file are clamped or reset so the cam stays visible");
+        s = new CamSettings();
+        Check(s.UiWrite("window.CamDisplay", "1,2,3,4") && s.UiRead("window.CamDisplay") == "1,2,3,4" && s.UiRead("window") == null,
+              "the window store keeps a value by its whole key");
+        Check(!s.UiWrite("window.CamDisplay", "1,2,3,4") && s.UiWrite("menu.page", "a=b") && s.UiRead("menu.page") == "a=b",
+              "an unchanged write reports no change; a value may hold '='");
+        Check(s.UiWrite("window.CamDisplay", null) && s.UiRead("window.CamDisplay") == null && !s.UiWrite("gone", null) && s.Ui.Count == 1,
+              "null removes a key; removing an absent one changes nothing");
+        s = CamSettings.FromJson("{...}", j => new CamSettings { Ui = null }, out bad);
+        Check(s.Ui != null && s.UiRead("x") == null, "a file without the window store reads as empty");
 
         Console.WriteLine("context");
         // The game plays custom levels inside scnEditor (seen in-game 2026-11-06): play mode is playing.

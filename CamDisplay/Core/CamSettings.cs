@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace CamDisplay
 {
@@ -24,6 +25,8 @@ namespace CamDisplay
         public float Scale = 1f;
         public float Rotation;                           // degrees, counter-clockwise
         public float CropL, CropB, CropR, CropT;         // fraction trimmed from each DISPLAYED edge
+
+        public List<string> Ui = new List<string>();     // the settings window's own keys (geometry, last page) as "key=value"
 
         /// Defaults for a missing file; defaults plus wasBad for one that would not parse.
         internal static CamSettings FromJson(string json, Func<string, CamSettings> parse, out bool wasBad)
@@ -53,6 +56,26 @@ namespace CamDisplay
             CropL = Clamp(CropL, 0f, 0.95f); CropR = Clamp(CropR, 0f, 0.95f - CropL);
             CropB = Clamp(CropB, 0f, 0.95f); CropT = Clamp(CropT, 0f, 0.95f - CropB);
             if (Camera == null) Camera = "";
+            if (Ui == null) Ui = new List<string>();
+        }
+
+        /// The settings window's store (its Facet host's Read): null when the key is absent.
+        internal string UiRead(string key)
+        {
+            string p = key + "=";
+            foreach (var l in Ui) if (l != null && l.StartsWith(p, StringComparison.Ordinal)) return l.Substring(p.Length);
+            return null;
+        }
+
+        /// Its Write: null removes the key. True when the store changed, so an unchanged write costs no save.
+        internal bool UiWrite(string key, string value)
+        {
+            string p = key + "=", line = value == null ? null : p + value;
+            int i = Ui.FindIndex(l => l != null && l.StartsWith(p, StringComparison.Ordinal));
+            if (i < 0) { if (line == null) return false; Ui.Add(line); return true; }
+            if (Ui[i] == line) return false;
+            if (line == null) Ui.RemoveAt(i); else Ui[i] = line;
+            return true;
         }
 
         private static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
