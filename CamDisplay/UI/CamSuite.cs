@@ -37,7 +37,7 @@ namespace CamDisplay
         {
             Category("camera", "Camera", 0, null, ref _cameraIcon, CameraGlyph),
             Category("display", "Display", 0, null, ref _displayIcon, DisplayGlyph),
-            Category("mac", "macOS", 2, () => SettingsRows.Extra != null, ref _macIcon, LaptopGlyph),
+            Category("mac", "macOS", 2, () => SettingsRows.Extra != null, ref _macIcon, CommandGlyph),
         };
 
         private static SuiteCategory Category(string key, string label, int group, Func<bool> visible, ref Texture2D icon, Func<Vector2, float> glyph)
@@ -61,8 +61,18 @@ namespace CamDisplay
         private static float DisplayGlyph(Vector2 p) => Min(Box(p, 32f, 26f, 25f, 17f, 4f),
             Seg(p, 32f, 43f, 32f, 52f), Seg(p, 21f, 54f, 43f, 54f));
 
-        // A laptop: the lid, and the base wider than it.
-        private static float LaptopGlyph(Vector2 p) => Min(Box(p, 32f, 28f, 20f, 14f, 3f), Seg(p, 6f, 48f, 58f, 48f));
+        // ⌘, the Command key: a public-domain sign every Mac keyboard carries, where Apple's logo is its trademark. A square
+        // whose sides run on into four loops.
+        private static float CommandGlyph(Vector2 p) => Min(Seg(p, 24f, 16f, 24f, 48f), Seg(p, 40f, 16f, 40f, 48f),
+            Seg(p, 16f, 24f, 48f, 24f), Seg(p, 16f, 40f, 48f, 40f),
+            Loop(p, 16f, 16f, 1f, 1f), Loop(p, 48f, 16f, -1f, 1f), Loop(p, 16f, 48f, 1f, -1f), Loop(p, 48f, 48f, -1f, -1f));
+
+        // A corner loop of radius 8, open on the quarter facing the sign's centre (sx, sy point to it), where the sides cross.
+        private static float Loop(Vector2 p, float cx, float cy, float sx, float sy)
+        {
+            float dx = p.x - cx, dy = p.y - cy;
+            return dx * sx > 0f && dy * sy > 0f ? float.MaxValue : Mathf.Abs(Mathf.Sqrt(dx * dx + dy * dy) - 8f);
+        }
 
         private static float Min(params float[] d)
         {
