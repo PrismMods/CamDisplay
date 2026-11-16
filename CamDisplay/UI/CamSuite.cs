@@ -37,7 +37,7 @@ namespace CamDisplay
         {
             Category("camera", "Camera", 0, null, ref _cameraIcon, CameraGlyph),
             Category("display", "Display", 0, null, ref _displayIcon, DisplayGlyph),
-            Category("mac", "macOS", 2, () => SettingsRows.Extra != null, ref _macIcon, CommandGlyph),
+            Category("mac", "macOS", 2, () => MacPatch.IsMac, ref _macIcon, CommandGlyph),   // gone on Windows and Linux, icon and all
         };
 
         private static SuiteCategory Category(string key, string label, int group, Func<bool> visible, ref Texture2D icon, Func<Vector2, float> glyph)
