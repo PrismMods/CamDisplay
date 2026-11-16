@@ -139,6 +139,7 @@ namespace CamDisplay
                 a.Shell = s;   // before Prebuild: it builds the first page
                 s.Prebuild();
                 if (s.Surface == null) { s.Dispose(); throw new InvalidOperationException("the window did not build"); }
+                if (s.FreshGeometry) s.Window.Rect = CamSuite.FirstRect();   // kept, clamped, when the window first lays out
                 _suite = s;
             }
             if (!s.Hide()) s.Open();

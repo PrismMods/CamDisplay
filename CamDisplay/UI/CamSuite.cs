@@ -73,6 +73,17 @@ namespace CamDisplay
             }
         }
 
+        /* The first open's rect, before the player has moved it: 780x500 panel points centred, the size the user picked
+           (2026-11-17; Facet's default, 80% of the panel each way, is far too big for three short pages). Facet panels
+           scale with the screen from 1920x1080 at match 0.5, so the panel is the screen over the square root of both
+           ratios; Window clamps the rect to a smaller panel. */
+        internal static Rect FirstRect()
+        {
+            float k = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
+            float pw = Screen.width / k, ph = Screen.height / k, w = 780f, h = 500f;
+            return new Rect((pw - w) / 2f, (ph - h) / 2f, w, h);
+        }
+
         private static bool IsEnabled(SettingRow r) => r.Group == "Camera" && r.Label == "Enabled";
 
         private static void Draw(VisualElement into, List<SettingRow> rows) =>
