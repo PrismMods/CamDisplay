@@ -25,6 +25,8 @@ namespace CamDisplay
         private static bool _hooked;   // Layout events are subscribed once, however often we re-wire
         private static LayoutEditor _editor;
         private static SettingsPanel _settings;
+        private static object _suite;   // SuiteShell, which an older PrismLib.UI lacks: named only in the NoInlining helpers
+        private static bool? _suiteOk;
         private static int _devicePoll;
         private static string _deviceKey = "";
         private static bool _editorAll;   // the editor shows every mod's targets (we host it)
@@ -98,10 +100,16 @@ namespace CamDisplay
             me.DescribeSettings(list);
         }
 
+        /// The suite window (Quartz's frame, CamSuite) when this PrismLib.UI has it, else the plain SettingsPanel.
         internal static void ToggleSettings()
         {
             try
             {
+                if (SuiteOk())
+                {
+                    try { ToggleSuite(); return; }
+                    catch (Exception e) { _suiteOk = false; Log.Error("suite settings window; using the plain one", e); }
+                }
                 if (_settings == null) _settings = new SettingsPanel("CamDisplay", SettingsRows.Build);
                 _settings.Toggle();
                 if (_settings.Visible) _settings.Reload();
@@ -109,12 +117,49 @@ namespace CamDisplay
             catch (Exception e) { Log.Error("settings window", e); }
         }
 
-        internal static bool SettingsOpen => _settings != null && _settings.Visible;
+        // SuiteShell came with PrismLib.UI 1.0.0; an older copy another mod loaded first keeps the plain window.
+        private static bool SuiteOk()
+        {
+            if (_suiteOk == null)
+            {
+                _suiteOk = typeof(SettingsPanel).Assembly.GetType("PrismLib.UI.Toolkit.SuiteShell") != null;
+                if (_suiteOk == false) Log.Info("this PrismLib.UI has no suite shell: settings use the plain window");
+            }
+            return _suiteOk.Value;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ToggleSuite()
+        {
+            var s = (SuiteShell)_suite;
+            if (s == null)
+            {
+                var a = new CamSuite();
+                s = new SuiteShell(a);
+                a.Shell = s;   // before Prebuild: it builds the first page
+                s.Prebuild();
+                if (s.Surface == null) { s.Dispose(); throw new InvalidOperationException("the window did not build"); }
+                _suite = s;
+            }
+            if (!s.Hide()) s.Open();
+        }
+        [MethodImpl(MethodImplOptions.NoInlining)] private static bool SuiteVisible() => ((SuiteShell)_suite).Visible;
+        [MethodImpl(MethodImplOptions.NoInlining)] private static void SuiteTick() => ((SuiteShell)_suite).Tick();
+        [MethodImpl(MethodImplOptions.NoInlining)] private static void SuiteChanged() => ((SuiteShell)_suite).Changed();
+        [MethodImpl(MethodImplOptions.NoInlining)] private static void SuiteHide() => ((SuiteShell)_suite).Hide();
+        [MethodImpl(MethodImplOptions.NoInlining)] private static void SuiteGo(string key) => ((SuiteShell)_suite).Go(key);
+
+        /// The self-test's way to a suite page; nothing with the plain window.
+        internal static void SettingsPage(string key) { if (_suite != null) SuiteGo(key); }
+
+        internal static bool SettingsOpen => (_settings != null && _settings.Visible) || (_suite != null && SuiteVisible());
+        internal static bool SuiteOpen => _suite != null && SuiteVisible();
 
         /// Redraw the open window and the search mirror (device list, status line).
         internal static void RefreshSettings()
         {
             try { if (_settings != null && _settings.Visible) _settings.Reload(); } catch (Exception e) { Log.Error("settings reload", e); }
+            try { if (_suite != null) SuiteChanged(); } catch (Exception e) { Log.Error("settings refresh", e); }
             if (Available) { try { Describe(_me); } catch { } }
         }
 
@@ -145,8 +190,10 @@ namespace CamDisplay
         {
             TickAnim();
             try { _editor?.Tick(); } catch (Exception e) { Log.Error("layout editor tick", e); }
-            if (_settings == null || !_settings.Visible) return;
-            try { _settings.Tick(); } catch (Exception e) { Log.Error("settings tick", e); }
+            // Hidden too: after Edit layout the shell brings itself back.
+            try { if (_suite != null) SuiteTick(); } catch (Exception e) { Log.Error("settings tick", e); }
+            try { if (_settings != null && _settings.Visible) _settings.Tick(); } catch (Exception e) { Log.Error("settings tick", e); }
+            if (!SettingsOpen) return;
             // A camera plugged in or out while the window is open: every 2 s is plenty.
             if (++_devicePoll % 120 != 0 || Main.Feed == null) return;
             string key = string.Join("|", Main.Feed.Devices());
@@ -255,6 +302,7 @@ namespace CamDisplay
         {
             try { if (_editor != null) _editor.Visible = false; } catch { }
             try { if (_settings != null) _settings.Visible = false; } catch { }
+            try { if (_suite != null) SuiteHide(); } catch { }
             if (Available) { try { Unwire(); } catch (Exception e) { Log.Error("unwire", e); } }
             _editorClaim = null;
         }
