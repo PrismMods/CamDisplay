@@ -3,7 +3,7 @@ using System.IO;
 using MelonLoader;
 using MelonLoader.Utils;
 
-[assembly: MelonInfo(typeof(CamDisplay.LoaderMl), "CamDisplay", "0.1.0", "PrismMods", "https://github.com/PrismMods/CamDisplay")]
+[assembly: MelonInfo(typeof(CamDisplay.LoaderMl), "CamDisplay", "0.2.0", "PrismMods", "https://github.com/PrismMods/CamDisplay")]
 [assembly: MelonGame("7th Beat Games", "A Dance of Fire and Ice")]
 
 namespace CamDisplay
