@@ -37,6 +37,7 @@ namespace CamDisplay
                 Title = "macOS blocked async input: Tab and F-keys won't hit",
                 Hint = "Re-add the game under Privacy & Security › Input Monitoring",
                 Width = 500f,
+                AutoHide = true,
                 OnClick = PrismBridge.ToggleSettings,
             };
             PrismBridge.RefreshSettings();
