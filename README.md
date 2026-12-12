@@ -10,7 +10,7 @@ already has the cam in it — no OBS scene needed. Display only: CamDisplay does
 - Settings: **Alt+C** (Option+C on a Mac), the button on CamDisplay's UMM page, or the shared Prism
   settings window (Alt+P) when another Prism mod is installed.
 
-Supports ADOFAI 3.x (tested on 3.4.0, macOS) and 2.9 (not yet tested). **Windows: untested.**
+Supports ADOFAI 3.3 and later (tested on 3.4.0, macOS). ADOFAI 2.x is not supported. **Windows: untested.**
 
 ## Install
 
