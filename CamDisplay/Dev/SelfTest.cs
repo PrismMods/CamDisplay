@@ -291,11 +291,12 @@ namespace CamDisplay
             PrismBridge.ToggleSettings();
             for (int i = 0; i < 10; i++) yield return null;
             Check(PrismBridge.SettingsOpen, "the settings window opens");
+            Check(PrismBridge.SuiteOpen, "it is the suite menu, Quartz's frame");
             int rows = 0; foreach (var r in SettingsRows.Build()) rows++;
             Check(rows >= 10, "the settings window has its rows", rows + " rows");
             // Nothing in the settings window runs past its right edge, and the scroll view clips
             var doc = FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)
-                .FirstOrDefault(d => d.gameObject.name == "CamDisplayPanel");
+                .FirstOrDefault(d => d.gameObject.name == "CamDisplay" || d.gameObject.name == "CamDisplayPanel");
             var win = doc != null ? doc.rootVisualElement.Children().FirstOrDefault() : null;
             if (win != null)
             {
@@ -304,7 +305,10 @@ namespace CamDisplay
                 var cut = win.Query<UnityEngine.UIElements.TextElement>().ToList()
                     .Where(t =>
                     {
-                        if (t.resolvedStyle.display != UnityEngine.UIElements.DisplayStyle.Flex || string.IsNullOrEmpty(t.text)) return false;
+                        if (string.IsNullOrEmpty(t.text)) return false;
+                        // Under a hidden parent nothing draws (the suite rail's '›' knob waits for a hover), and its box reads as squeezed.
+                        for (var a = (UnityEngine.UIElements.VisualElement)t; a != null; a = a.parent)
+                            if (a.resolvedStyle.display != UnityEngine.UIElements.DisplayStyle.Flex) return false;
                         // Sticking out of the field (or row) that holds it, or squeezed below its own width.
                         var host = (UnityEngine.UIElements.VisualElement)t.GetFirstAncestorOfType<UnityEngine.UIElements.TextField>() ?? t.parent;
                         bool outside = host != null && host != t && t.worldBound.xMax > host.worldBound.xMax + 1f;
@@ -359,10 +363,11 @@ namespace CamDisplay
                 yield return Click(empty);
                 done = EditorRoot()?.Q<UnityEngine.UIElements.Button>("layout-done");
                 if (done != null) using (var e = NavigationSubmitEvent.GetPooled()) { e.target = done; done.SendEvent(e); }
+                PrismBridge.SettingsPage("display");   // the suite menu keeps Edit layout on its Display page
                 yield return new WaitForSecondsRealtime(0.8f);
-                var open = FindObjectsByType<UIDocument>(FindObjectsSortMode.None).FirstOrDefault(d => d.gameObject.name == "CamDisplayPanel")?
-                    .rootVisualElement.Query<UnityEngine.UIElements.Button>().ToList().FirstOrDefault(b => b.text == "Open layout editor");
-                Check(open != null, "the settings window has its Open layout editor button");
+                var open = FindObjectsByType<UIDocument>(FindObjectsSortMode.None).FirstOrDefault(d => d.gameObject.name == "CamDisplay" || d.gameObject.name == "CamDisplayPanel")?
+                    .rootVisualElement.Query<UnityEngine.UIElements.Button>().ToList().FirstOrDefault(b => b.text == "Edit layout" || b.text == "Open layout editor");
+                Check(open != null, "the settings window has its Edit layout button");
                 if (open != null) using (var e = NavigationSubmitEvent.GetPooled()) { e.target = open; open.SendEvent(e); }
                 yield return new WaitForSecondsRealtime(0.8f);
                 yield return Click(cam);
@@ -371,9 +376,14 @@ namespace CamDisplay
                 Check(PanelShown(), "reopened from the settings window, clicking the cam shows the side panel", PanelState());
             }
 
-            PrismBridge.ToggleSettings();
+            // The suite menu steps aside for Edit layout and comes back when the editor closes; the plain window stayed.
+            bool suite = PrismBridge.SuiteOpen || !PrismBridge.SettingsOpen;
             PrismBridge.CloseLayoutEditor();
+            for (int i = 0; i < 10; i++) yield return null;
+            Check(PrismBridge.SettingsOpen, suite ? "the settings window comes back when the layout editor closes" : "the settings window is still open");
+            if (PrismBridge.SettingsOpen) PrismBridge.ToggleSettings();
             for (int i = 0; i < 5; i++) yield return null;
+            Check(!PrismBridge.SettingsOpen, "its hotkey closes the settings window");
 
             // A scene change (every level retry is one) must not stop the feed: restarting costs a
             // main-thread Play() right at the countdown.

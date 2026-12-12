@@ -63,6 +63,8 @@
         <Reference Include="UnityEngine.JSONSerializeModule"><HintPath>$(AdofaiManaged)/UnityEngine.JSONSerializeModule.dll</HintPath></Reference>
         <Reference Include="PrismLib"><HintPath>$(MSBuildProjectDirectory)/../lib/PrismLib.dll</HintPath></Reference>
         <Reference Include="PrismLib.UI"><HintPath>$(MSBuildProjectDirectory)/../lib/PrismLib.UI.dll</HintPath></Reference>
+        <!-- The suite window (UI/CamSuite.cs) names Facet types; Facet ships beside PrismLib.UI. -->
+        <Reference Include="Facet.0.2"><HintPath>$(MSBuildProjectDirectory)/../lib/Facet.0.2.dll</HintPath></Reference>
     </ItemGroup>
     <ItemGroup>
         <!-- HarmonyX under both loaders, different versions: compile against UMM's copy when the
@@ -96,6 +98,7 @@
         <Compile Include="Util\PrismBridge.cs" />
         <Compile Include="Util\PrismGate.cs" />
         <Compile Include="UI\SettingsRows.cs" />
+        <Compile Include="UI\CamSuite.cs" />
         <Compile Include="Dev\SelfTest.cs" />
         <Compile Include="Mac\MacPatch.cs" />
         <Compile Include="Mac\Launcher.cs" />
