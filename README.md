@@ -58,6 +58,12 @@ transform. Measured on an M-series Mac in the level select at 1280×720 @ 30: p9
 15.60 ms with the cam hidden, 15.86 ms shown. If a dense level drops frames, pick
 **640×360 @ 30** under Camera › Resolution.
 
+## Good to know
+
+- **Unofficial.** CamDisplay isn't made by or affiliated with 7th Beat Games.
+- **Stability.** Mods and mod loaders can crash the game or make it unstable. After the game updates, uninstall your mod loader, then install it again once your mods support the new version.
+- **Major AI use.** AI tools wrote much of this project's code and documentation. People direct, review and test the work.
+
 ## Building
 
 `./deploy.sh` builds a Debug copy and installs it into the local game. `./release.sh [version]`
