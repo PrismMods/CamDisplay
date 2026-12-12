@@ -24,10 +24,19 @@ namespace CamDisplay
             o.Read = k => Main.Settings != null ? Main.Settings.UiRead(k) : null;
             o.Write = (k, v) => { if (Main.Settings != null && Main.Settings.UiWrite(k, v)) Main.SaveSoon(); };
             o.Theme = Facet.Theme.FromAccent(Tokens.Accent);   // the shell dresses it in the suite look
+            o.SansFonts = Suite.SansFonts();
         }));
 
         public override string WindowId => "CamDisplay";
-        public override string Title => "CAMDISPLAY";
+        public override string Title => "CamDisplay";
+        // No picture of its own yet: the Camera page's icon stands in.
+        public override Background? HeaderLogo => Categories()[0].Icon;
+        public override string Version => "v" + typeof(CamSuite).Assembly.GetName().Version.ToString(3);
+        public override bool SidebarButton => false;
+        // The size the user picked (2026-11-17): Celestine's is far too big for three short pages.
+        public override Vector2 Size => First;
+        private static readonly Vector2 First = new Vector2(780f, 500f);
+        public override float Scale => Suite.FullSize;
         public override string HomePage => "camera";
         public override bool CanEditLayout => true;
         public override void OpenLayoutEditor() => PrismBridge.OpenLayoutEditor();
@@ -121,31 +130,30 @@ namespace CamDisplay
                     var on = rows.Find(IsEnabled);
                     Shell.FeatureFrame(panel, "Camera",
                         on == null ? null : Facet.Bind.To(() => Convert.ToBoolean(on.Get()), v => on.Set(v)),
-                        "Your webcam, shown inside the game. Off releases the camera.",
+                        null,
                         c => Draw(c, rows.FindAll(r => r.Group == "Camera" && !IsEnabled(r))));
                     break;
                 case "display":
-                    Shell.FeatureFrame(panel, "Display", null, "How the cam looks and where it shows.", c =>
+                    Shell.FeatureFrame(panel, "Display", null, null, c =>
                     {
                         Draw(c, rows.FindAll(r => r.Group != "Camera" && r.Group != "Layout" && r.Group != MacGroup));
                         Shell.LayoutRow(Facet.Controls.Card(c, "Layout"), "cam-layout");
                     });
                     break;
                 case "mac":
-                    Shell.FeatureFrame(panel, "macOS camera", null, "Lets the game use the camera on a Mac.",
+                    Shell.FeatureFrame(panel, "macOS camera", null, null,
                         c => Draw(c, rows.FindAll(r => r.Group == MacGroup)));
                     break;
             }
         }
 
-        /* The first open's rect, before the player has moved it: 780x500 panel points centred, the size the user picked
-           (2026-11-17; Facet's default, 80% of the panel each way, is far too big for three short pages). Facet panels
+        /* The first open's rect, before the player has moved it: Size at the menu's scale, centred. Facet panels
            scale with the screen from 1920x1080 at match 0.5, so the panel is the screen over the square root of both
            ratios; Window clamps the rect to a smaller panel. */
         internal static Rect FirstRect()
         {
             float k = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
-            float pw = Screen.width / k, ph = Screen.height / k, w = 780f, h = 500f;
+            float pw = Screen.width / k, ph = Screen.height / k, w = First.x * Suite.FullSize, h = First.y * Suite.FullSize;
             return new Rect((pw - w) / 2f, (ph - h) / 2f, w, h);
         }
 
