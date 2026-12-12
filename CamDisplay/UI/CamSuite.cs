@@ -29,13 +29,14 @@ namespace CamDisplay
 
         public override string WindowId => "CamDisplay";
         public override string Title => "CamDisplay";
-        // No picture of its own yet: the Camera page's icon stands in.
-        public override Background? HeaderLogo => Categories()[0].Icon;
+        // No picture of its own yet. Without one the name and version fit over the narrow sidebar.
+        public override Background? HeaderLogo => null;
         public override string Version => "v" + typeof(CamSuite).Assembly.GetName().Version.ToString(3);
         public override bool SidebarButton => false;
         // The size the user picked (2026-11-17): Celestine's is far too big for three short pages.
         public override Vector2 Size => First;
         private static readonly Vector2 First = new Vector2(780f, 500f);
+        public override float RailWidth => 140f;   // three short names
         public override float Scale => Suite.FullSize;
         public override string HomePage => "camera";
         public override bool CanEditLayout => true;
