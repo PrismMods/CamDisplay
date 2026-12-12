@@ -28,6 +28,8 @@ namespace CamDisplay
             try { Directory.CreateDirectory(dataDir); } catch { }
             Log.Path = Path.Combine(dataDir, "CamDisplayLog.txt");
             Log.Info("CamDisplay " + version + " loaded via " + loader + "; settings: " + SettingsChord);
+            // 7th Beat Games' modding rules: the game's own log must say it is modded.
+            Debug.Log("This game is modded (CamDisplay " + version + ").");
             InputCheck.Install();   // before any scene: the game starts its keyboard hook in the first one
             // Before anything names a PrismLib.UI type (PrismBridge has one in a field): one copy
             // loads per session, so every mod folder's copy is brought up to the newest first.
