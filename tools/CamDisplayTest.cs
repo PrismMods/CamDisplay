@@ -89,7 +89,8 @@ static class CamDisplayTest
         Check(MacPatchPlan.LaunchLine("/G a", "setup_helper.sh") == "\"/G a/CamDisplayLaunch\" \"/G a/setup_helper.sh\" %command%", "launch line wraps UMMInstall's helper");
         Check(MacPatchPlan.LaunchLine("/G a", "melonloader-launch.sh") == "\"/G a/CamDisplayLaunch\" \"/G a/melonloader-launch.sh\" %command%", "launch line wraps MelonLoader's script");
         Check(MacPatchPlan.LaunchLine("/G a", null) == "\"/G a/CamDisplayLaunch\" %command%", "launch line without a helper");
-        Check(MacPatchPlan.PickHelper(f => true) == "setup_helper.sh", "setup_helper.sh wins when both exist");
+        Check(MacPatchPlan.PickHelper(f => f != "run.sh") == "setup_helper.sh", "setup_helper.sh wins over MelonLoader's own");
+        Check(MacPatchPlan.PickHelper(f => true) == "run.sh", "run.sh starts Celestine and NeoUMM");
         Check(MacPatchPlan.PickHelper(f => f == "melonloader-launch.sh") == "melonloader-launch.sh" && MacPatchPlan.PickHelper(f => false) == null, "falls back to MelonLoader's script, then none");
 
         Console.WriteLine("camera modes");

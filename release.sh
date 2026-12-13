@@ -46,6 +46,10 @@ cp lib/PrismLib.UI.dll lib/Facet.0.2.dll build/stage/ml/UserLibs/
 cp lib/PrismLib.dll build/stage/ml/UserData/CamDisplay/PrismLib.bundle   # never a .dll (PrismLib/CLAUDE.md)
 cp "$UMM" Info.json lib/PrismLib.UI.dll lib/Facet.0.2.dll build/stage/umm/CamDisplay/
 cp lib/PrismLib.dll build/stage/umm/CamDisplay/PrismLib.bundle
+# Celestine Client sets the camera up with these before the game first runs.
+for d in build/stage/ml/UserData/CamDisplay build/stage/umm/CamDisplay; do
+    cp native/launch/CamDisplayLaunch tools/mac-camera-patch.sh "$d/"
+done
 (cd build/stage/ml && zip -qr ../../../CamDisplay.zip .)
 (cd build/stage/umm && zip -qr ../../../CamDisplayUmm.zip .)
 echo "built CamDisplay.zip and CamDisplayUmm.zip ($(jq -r .Version Info.json))"

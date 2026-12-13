@@ -24,7 +24,10 @@ Supports ADOFAI 3.3 and later (tested on 3.4.0, macOS). ADOFAI 2.x is not suppor
 ## macOS: enabling the camera
 
 macOS blocks the camera for ADOFAI as shipped: the game is not signed to ask for it, and when
-Steam starts the game, macOS asks *Steam* for camera access, which Steam does not have. Once:
+Steam starts the game, macOS asks *Steam* for camera access, which Steam does not have.
+
+[Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest) 3.0 and later does this for
+you: press **Set up** next to the CamDisplay message, then continue with steps 4 and 5. Without it, once:
 
 1. Open CamDisplay's settings (Alt+C) › **macOS camera** › **Enable camera**.
 2. **Copy launch options** and paste them into Steam › ADOFAI › Properties › Launch Options

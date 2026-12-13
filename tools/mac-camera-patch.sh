@@ -45,7 +45,7 @@ ensure_identity() {
     [ -f "$KC" ] && [ -s "$KP" ] && return 0
     rm -rf "$SD"; mkdir -p "$SD"; chmod 700 "$SD"
     local t pass; t=$(mktemp -d)
-    pass=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)
+    pass=$(/usr/bin/openssl rand -hex 16)   # not `tr </dev/urandom | head`: endless when started with SIGPIPE ignored
     printf '[req]\ndistinguished_name=dn\nx509_extensions=ext\nprompt=no\n[dn]\nCN=%s\n[ext]\nbasicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=critical,codeSigning\n' "$CN" > "$t/cert.cnf"
     /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 7300 -keyout "$t/key.pem" -out "$t/cert.pem" \
         -config "$t/cert.cnf" 2>/dev/null &&

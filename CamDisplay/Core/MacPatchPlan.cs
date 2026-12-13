@@ -23,9 +23,11 @@ namespace CamDisplay
             return line + "%command%";
         }
 
-        /// UMMInstall's setup_helper.sh first (it is what the player's options call), then MelonLoader's own.
+        /// The script the player's options call: Celestine's and NeoUMM's run.sh (Celestine Client removes it
+        /// with them), the client's setup_helper.sh for MelonLoader, then MelonLoader's own.
         internal static string PickHelper(Func<string, bool> existsInGameDir)
         {
+            if (existsInGameDir("run.sh")) return "run.sh";
             if (existsInGameDir("setup_helper.sh")) return "setup_helper.sh";
             if (existsInGameDir("melonloader-launch.sh")) return "melonloader-launch.sh";
             return null;
