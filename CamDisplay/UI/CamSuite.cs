@@ -15,14 +15,16 @@ namespace CamDisplay
         private const string MacGroup = "macOS camera";   // MacRows' group
         internal SuiteShell Shell;
         private static Facet.Host _host;   // Host.Create keeps the first host of a name: one for the session
+        private static bool Geometry(string k) => k.StartsWith("window.", StringComparison.Ordinal);
 
         public override Facet.Host Host => _host ?? (_host = Facet.Host.Create("CamDisplay", o =>
         {
             o.Log = m => Log.Info(m);
             o.Language = () => "en";
-            // Window geometry and the last page, kept in camdisplay.json beside the rest.
-            o.Read = k => Main.Settings != null ? Main.Settings.UiRead(k) : null;
-            o.Write = (k, v) => { if (Main.Settings != null && Main.Settings.UiWrite(k, v)) Main.SaveSoon(); };
+            // The last page, kept in camdisplay.json beside the rest. Window geometry is not: Facet keeps a dragged
+            // window in memory for the run, and each game start opens the menu centred.
+            o.Read = k => Main.Settings != null && !Geometry(k) ? Main.Settings.UiRead(k) : null;
+            o.Write = (k, v) => { if (Main.Settings != null && !Geometry(k) && Main.Settings.UiWrite(k, v)) Main.SaveSoon(); };
             o.Theme = Facet.Theme.FromAccent(Tokens.Accent);   // the shell dresses it in the suite look
             o.SansFonts = Suite.SansFonts();
         }));
