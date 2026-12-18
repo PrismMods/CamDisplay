@@ -10,7 +10,7 @@ From the repo root, through the quiet wrapper:
 `R=/Users/preluminance/Coding/PrismMods/.claude/skills/adofai-rig/rig.sh`.
 
 ```bash
-$QB tools/test.sh                    # offline: Core sources compiled straight into the test, no Unity
+$QB tools/test.sh                    # offline: Core sources compiled straight into the test, no Unity; fails on Util/Prism*.cs drift from PrismLib bootstrap/ (PRISMLIB_ROOT, default ../PrismLib)
 $QB tools/test-mac-camera-patch.sh   # offline: the camera patch on a throwaway ad-hoc-signed bundle
 $QB ./deploy.sh                      # Debug build + install; ML when MelonLoader is present, else UMM
 $QB ./deploy.sh UMM                  # force a loader; the other loader's copy is removed
@@ -33,14 +33,22 @@ $R log camdisplay '^.{0,40}(FAIL|SELFTEST DONE)'
 
 Only one in-game suite per launch (Facet's `ingame.sh` refuses while `selftest` is armed).
 
+## Settings window
+
+`UI/CamSuite.cs` puts the settings in PrismLib.UI's `SuiteShell` (Quartz's frame; branch `suite-menu`,
+2026-11-17): document `CamDisplay`, pages camera / display / mac, the Enabled row as the Camera page's header
+switch, Edit layout on Display (the window steps aside and comes back when the editor closes). A PrismLib.UI
+without `SuiteShell` keeps the plain `SettingsPanel` (document `CamDisplayPanel`). In-game text checks must skip
+text under a hidden parent: Facet's rail knob '›' sits in a `display: none` box and measures as squeezed.
+
 ## Release
 
 `./release.sh` checks and packages the current version; `./release.sh <ver>` also stamps
 AssemblyInfo, MelonInfo and Info.json. It ships the latest PUBLISHED PrismLib
 (`lib/update-prismlib.sh`): release PrismLib first. `CAMDISPLAY_LOCAL_PRISMLIB=1` packages against
 the local PrismLib build for a check. The user decides versions. Commits: `agents/commits.md`.
-The bridge check runs `../PrismLib/tools/check-bridge.sh`; if that checkout lags origin (it did on
-2026-11-17 and still probed Facet 0.1), run `PRISMLIB=../PrismLib-suite ./release.sh`. Publish:
+The bridge check runs `../PrismLib/tools/check-bridge.sh`; pull that checkout first if it lags origin
+(it did on 2026-11-17 and still probed Facet 0.1), or point `PRISMLIB=` at another one. Publish:
 push main + tag `v<ver>`, then `gh release create v<ver> --verify-tag [--prerelease] CamDisplay.zip CamDisplayUmm.zip`.
 
 ## macOS camera
