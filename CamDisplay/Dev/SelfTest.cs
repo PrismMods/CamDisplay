@@ -446,7 +446,7 @@ namespace CamDisplay
             {
                 Check(MacPatch.Status() == "patched", "the running game reads as camera-patched", MacPatch.Status());
                 Check(Launcher.Install() == "" && File.Exists(Launcher.Path), "the launcher is installed in the game folder");
-                Check(Launcher.Line() == MacPatchPlan.LaunchLine(MacPatch.GameDir, "setup_helper.sh"), "the launch line wraps this install's setup_helper.sh", Launcher.Line());
+                Check(Launcher.Line() == MacPatchPlan.LaunchLine(MacPatch.GameDir, MacPatchPlan.PickHelper(f => File.Exists(Path.Combine(MacPatch.GameDir, f)))), "the launch line wraps this install's loader script", Launcher.Line());
                 PrismLib.UI.Toolkit.SettingRow copy = null; int mac = 0;
                 foreach (var r in SettingsRows.Build()) if (r.Group == "macOS camera") { mac++; if (r.Label == "Copy launch options") copy = r; }
                 Check(mac == 5, "the settings window has the macOS camera group", mac + " rows");
