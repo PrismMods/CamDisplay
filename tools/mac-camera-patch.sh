@@ -1,5 +1,5 @@
 #!/bin/bash
-# Give ADOFAI camera access on macOS: add NSCameraUsageDescription and re-sign with the stock
+# Give ADOFAI camera access on macOS: add NSCameraUsageDescription and re-sign with the game's
 # entitlements plus com.apple.security.device.camera. Run with the game closed.
 #   mac-camera-patch.sh apply|undo|status [path/to/ADanceOfFireAndIce.app]
 # Steam updates and "Verify integrity" restore the stock signature; apply again afterwards.
@@ -13,7 +13,9 @@ set -euo pipefail
 cmd=${1:-}
 APP=${2:-"$HOME/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice/ADanceOfFireAndIce.app"}
 BK=${CAMPATCH_BACKUP:-"$HOME/Library/Application Support/CamDisplay/sig-backup"}
-STOCK_RE=${CAMPATCH_STOCK_RE:-'^Authority=Developer ID Application'}   # tests point these at a toy app
+# A base to patch: 7th Beat's Developer ID, or our own certificate, which Celestine Client signs
+# every build it switches in with (so Input Monitoring survives version switches). BRE for grep.
+STOCK_RE=${CAMPATCH_STOCK_RE:-'^Authority=\(Developer ID Application\|CamDisplay Local Signing\)'}   # tests point these at a toy app
 SD=${CAMPATCH_SIGNING:-"$HOME/Library/Application Support/CamDisplay/signing"}
 KC="$SD/CamDisplay.keychain-db"
 KP="$SD/password"
@@ -29,7 +31,7 @@ is_patched() {
     grep -q 'com.apple.security.device.camera' <<<"$ent" &&
         plutil -extract NSCameraUsageDescription raw "$PL" >/dev/null 2>&1
 }
-# Stock = the developer's signature AND it still verifies: a half-applied patch keeps the
+# A base = a signature STOCK_RE accepts AND it still verifies: a half-applied patch keeps the
 # Authority line but fails --verify, and must never become the backup.
 stock_signed() {
     codesign --verify "$APP" 2>/dev/null || return 1
@@ -91,9 +93,9 @@ status)
     ;;
 apply)
     if is_patched; then echo "already patched"; exit 0; fi
-    # Neither stock nor ours (a half-applied patch, a partial update): patching over it would
+    # Neither a base nor patched (a half-applied patch, a partial update): patching over it would
     # back up the wrong thing. Steam's Verify integrity gets back to stock.
-    stock_signed || { echo "the game's signature is not the stock one; run Steam > Verify integrity first" >&2; exit 1; }
+    stock_signed || { echo "the game's signature is neither 7th Beat's nor CamDisplay's; run Steam > Verify integrity first" >&2; exit 1; }
     ENT=$(mktemp -t camdisplay-ent)
     trap 'restore_list; rm -f "$ENT"' EXIT
     # --xml, not the deprecated ':-' form; an empty read must stop us, never sign with no entitlements.
@@ -101,7 +103,8 @@ apply)
     [ -s "$ENT" ] || { echo "could not read the game's entitlements; nothing changed" >&2; exit 1; }
     /usr/libexec/PlistBuddy -c 'Delete :com.apple.security.device.camera' "$ENT" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :com.apple.security.device.camera bool true' "$ENT"
-    # Refreshed from every stock app, so it follows game updates; a patched app never reaches here.
+    # Refreshed from every base app (stock or cert-signed), so it follows game updates and version
+    # switches; undo restores that base. A patched app never reaches here.
     rm -rf "$BK" && mkdir -p "$BK"
     cp -p "$PL" "$BK/Info.plist"
     cp -Rp "$APP/Contents/_CodeSignature" "$BK/_CodeSignature"

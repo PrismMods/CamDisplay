@@ -86,4 +86,21 @@ before=$(shasum "$APP/Contents/MacOS/Toy")
 $P undo "$APP" >/dev/null 2>&1
 check "$(shasum "$APP/Contents/MacOS/Toy")" "$before" "undo leaves an unpatched app alone"
 
+# The default pattern: a base signed with our certificate (what Celestine Client leaves after a
+# version switch) is patched, ad hoc is not. apply itself makes the cert-signed base, with the
+# usage line skipped, so the test never handles the keychain directly.
+fresh
+env -u CAMPATCH_STOCK_RE $P apply "$APP" >/dev/null 2>&1; rc=$?
+check "$([ $rc -ne 0 ] && echo refused)" "refused" "the default pattern refuses an ad-hoc base"
+mkdir -p "$T/nousage"
+printf '#!/bin/bash\n[ "$1" = "-replace" ] && [ "$2" = NSCameraUsageDescription ] && exit 0\nexec /usr/bin/plutil "$@"\n' > "$T/nousage/plutil"
+chmod +x "$T/nousage/plutil"
+PATH="$T/nousage:$PATH" $P apply "$APP" >/dev/null 2>&1
+check "$($P status "$APP") $(authority)" "stock Authority=CamDisplay Local Signing" "a cert-signed, unpatched base"
+env -u CAMPATCH_STOCK_RE $P apply "$APP" >/dev/null 2>&1
+check "$($P status "$APP")" "patched" "the default pattern patches a cert-signed base"
+env -u CAMPATCH_STOCK_RE $P undo "$APP" >/dev/null 2>&1
+check "$($P status "$APP") $(authority)" "stock Authority=CamDisplay Local Signing" "undo restores the cert-signed base"
+check "$(security list-keychains -d user)" "$list_before" "the search list is back as it was"
+
 exit $fail
