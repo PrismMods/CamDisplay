@@ -223,8 +223,7 @@ namespace CamDisplay
             {
                 string tmp = SettingsPath + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(Settings, true));
-                if (File.Exists(SettingsPath)) File.Delete(SettingsPath);
-                File.Move(tmp, SettingsPath);
+                if (File.Exists(SettingsPath)) File.Replace(tmp, SettingsPath, null); else File.Move(tmp, SettingsPath);
             }
             catch (Exception e) { Log.Error("save settings", e); }
         }
