@@ -41,6 +41,13 @@ switch, Edit layout on Display (the window steps aside and comes back when the e
 without `SuiteShell` keeps the plain `SettingsPanel` (document `CamDisplayPanel`). In-game text checks must skip
 text under a hidden parent: Facet's rail knob '›' sits in a `display: none` box and measures as squeezed.
 
+## Quartz addon
+
+`Addon/` builds `CamDisplayAddon.qaddon`: the same camera sources, with Quartz's settings page, overlay and key viewer.
+`dotnet build Addon -c Release -p:QuartzSdk=<Quartz checkout>/sdk -p:GamePath=<game>`; `-p:DeployToGame=true` installs it.
+Its two "Set Up on This Mac" / "Undo Mac Setup" buttons queue a real re-sign of the game: never press them in a test. To test
+without the user's webcam, build a copy whose `CamFeed.cs` draws a moving test picture.
+
 ## Release
 
 `./release.sh` checks and packages the current version; `./release.sh <ver>` also stamps
@@ -49,7 +56,7 @@ AssemblyInfo, MelonInfo and Info.json. It ships the latest PUBLISHED PrismLib
 the local PrismLib build for a check. The user decides versions. Commits: `agents/commits.md`.
 The bridge check runs `../PrismLib/tools/check-bridge.sh`; pull that checkout first if it lags origin
 (it did on 2026-11-17 and still probed Facet 0.1), or point `PRISMLIB=` at another one. Publish:
-push main + tag `v<ver>`, then `gh release create v<ver> --verify-tag [--prerelease] CamDisplay.zip CamDisplayUmm.zip`.
+push main + tag `v<ver>`, then `gh release create v<ver> --verify-tag [--prerelease] CamDisplay.zip CamDisplayUmm.zip CamDisplayAddon.qaddon`.
 
 ## macOS camera
 
