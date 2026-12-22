@@ -2,7 +2,8 @@
 # Build and package CamDisplay for release.
 #   ./release.sh            check + package the current version
 #   ./release.sh <ver>      also stamp <ver> into AssemblyInfo, MelonInfo and Info.json
-# Produces CamDisplay.zip (MelonLoader) and CamDisplayUmm.zip (UMM).
+# Produces CamDisplay.zip (MelonLoader), CamDisplayUmm.zip (UMM) and CamDisplayAddon.qaddon (Quartz).
+# The addon compiles against the Quartz checkout beside this one; QUARTZ_SDK=<its sdk folder> picks another.
 # Ships the latest PUBLISHED PrismLib (lib/update-prismlib.sh): release PrismLib first. For a
 # packaging check against the local PrismLib build, run with CAMDISPLAY_LOCAL_PRISMLIB=1.
 # The bridge check runs from the PrismLib checkout beside this one; PRISMLIB=<dir> picks another.
@@ -39,7 +40,10 @@ for d in "$ML" "$UMM"; do
     if strings "$d" | grep -q 'SELFTEST'; then echo "ERROR: $d contains the DEBUG self-test" >&2; exit 1; fi
 done
 
+dotnet build Addon/CamDisplayAddon.csproj -c Release -v quiet -p:QuartzSdk="${QUARTZ_SDK:-$PWD/../Quartz/Quartz/sdk}" -p:GamePath="$G"
+
 rm -rf build/stage CamDisplay.zip CamDisplayUmm.zip
+cp Addon/bin/Release/CamDisplayAddon.qaddon .
 mkdir -p build/stage/ml/Mods build/stage/ml/UserLibs build/stage/ml/UserData/CamDisplay build/stage/umm/CamDisplay
 cp "$ML" build/stage/ml/Mods/CamDisplay.dll
 cp lib/PrismLib.UI.dll lib/Facet.0.2.dll build/stage/ml/UserLibs/
@@ -52,4 +56,4 @@ for d in build/stage/ml/UserData/CamDisplay build/stage/umm/CamDisplay; do
 done
 (cd build/stage/ml && zip -qr ../../../CamDisplay.zip .)
 (cd build/stage/umm && zip -qr ../../../CamDisplayUmm.zip .)
-echo "built CamDisplay.zip and CamDisplayUmm.zip ($(jq -r .Version Info.json))"
+echo "built CamDisplay.zip, CamDisplayUmm.zip and CamDisplayAddon.qaddon ($(jq -r .Version Info.json))"
