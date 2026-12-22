@@ -15,6 +15,14 @@
         <Deterministic>true</Deterministic>
         <GameRoot Condition=" '$(GameRoot)' == '' ">$(HOME)/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice</GameRoot>
         <AdofaiManaged Condition=" '$(AdofaiManaged)' == '' ">$(GameRoot)/ADanceOfFireAndIce.app/Contents/Resources/Data/Managed</AdofaiManaged>
+        <!-- Celestine carries all three; else the separate loaders' own folders. -->
+        <HarmonyDll Condition=" '$(HarmonyDll)' == '' AND Exists('$(GameRoot)/celestine/0Harmony.dll') ">$(GameRoot)/celestine/0Harmony.dll</HarmonyDll>
+        <HarmonyDll Condition=" '$(HarmonyDll)' == '' AND Exists('$(AdofaiManaged)/UnityModManager/0Harmony.dll') ">$(AdofaiManaged)/UnityModManager/0Harmony.dll</HarmonyDll>
+        <HarmonyDll Condition=" '$(HarmonyDll)' == '' ">$(GameRoot)/MelonLoader/net35/0Harmony.dll</HarmonyDll>
+        <MelonDll Condition=" '$(MelonDll)' == '' AND Exists('$(GameRoot)/celestine/MelonLoader.dll') ">$(GameRoot)/celestine/MelonLoader.dll</MelonDll>
+        <MelonDll Condition=" '$(MelonDll)' == '' ">$(GameRoot)/MelonLoader/net35/MelonLoader.dll</MelonDll>
+        <UmmDll Condition=" '$(UmmDll)' == '' AND Exists('$(GameRoot)/celestine/UnityModManager.dll') ">$(GameRoot)/celestine/UnityModManager.dll</UmmDll>
+        <UmmDll Condition=" '$(UmmDll)' == '' ">$(GameRoot)/UserLibs/UnityModManager.dll</UmmDll>
         <!-- ML (MelonLoader, the default) or UMM. The UMM build swaps the entry point and takes a
              distinct assembly name: under MelonLoader's UMM bridge, a second "CamDisplay" would
              resolve to the already-loaded ML assembly (Quartz hit this). -->
@@ -67,18 +75,15 @@
         <Reference Include="Facet.0.2"><HintPath>$(MSBuildProjectDirectory)/../lib/Facet.0.2.dll</HintPath></Reference>
     </ItemGroup>
     <ItemGroup>
-        <!-- HarmonyX under both loaders, different versions: compile against UMM's copy when the
-             game has one, else MelonLoader's (as Quartz does); only APIs both share are used. -->
-        <Reference Include="0Harmony">
-            <HintPath Condition="Exists('$(AdofaiManaged)/UnityModManager/0Harmony.dll')">$(AdofaiManaged)/UnityModManager/0Harmony.dll</HintPath>
-            <HintPath Condition="!Exists('$(AdofaiManaged)/UnityModManager/0Harmony.dll')">$(GameRoot)/MelonLoader/net35/0Harmony.dll</HintPath>
-        </Reference>
+        <!-- HarmonyX under every loader, different versions: compile against the installed one;
+             only APIs they all share are used. -->
+        <Reference Include="0Harmony"><HintPath>$(HarmonyDll)</HintPath></Reference>
     </ItemGroup>
     <ItemGroup Condition=" '$(LoaderTarget)' == 'ML' ">
-        <Reference Include="MelonLoader"><HintPath>$(GameRoot)/MelonLoader/net35/MelonLoader.dll</HintPath></Reference>
+        <Reference Include="MelonLoader"><HintPath>$(MelonDll)</HintPath></Reference>
     </ItemGroup>
     <ItemGroup Condition=" '$(LoaderTarget)' == 'UMM' ">
-        <Reference Include="UnityModManager"><HintPath>$(GameRoot)/UserLibs/UnityModManager.dll</HintPath></Reference>
+        <Reference Include="UnityModManager"><HintPath>$(UmmDll)</HintPath></Reference>
     </ItemGroup>
     <ItemGroup>
         <Compile Include="Properties\AssemblyInfo.cs" />
