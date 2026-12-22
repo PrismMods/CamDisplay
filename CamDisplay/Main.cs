@@ -72,11 +72,8 @@ namespace CamDisplay
                     Log.Info("context " + ctx + " (" + SceneWatch.Describe() + "): cam " + (show ? "shown" : "hidden"));
                 }
                 View.Apply(Settings, Feed.Texture, show || PrismBridge.EditorOpen, SettingsVersion);
-                PrismLib.Bootstrap.PrismGate.Tick("CamDisplay", "PrismMods.CamDisplay");
-                InputCheck.Tick();
-                // Our own keys and the Prism polls read real input even while a window withholds it.
                 if (!_uiBroken)
-                    try { PrismLib.UI.Toolkit.InputGate.Exempt(Polls); }
+                    try { TickUi(); }
                     catch (Exception e) when (LoadFailure(e))
                     {
                         _uiBroken = true;
@@ -107,6 +104,18 @@ namespace CamDisplay
                 if (e is System.IO.FileNotFoundException || e is System.IO.FileLoadException || e is TypeLoadException
                     || e is BadImageFormatException || e is MissingMemberException) return true;
             return false;
+        }
+
+        private static readonly Action _polls = Polls;
+
+        // Apart from Update, whose try can only catch a missing PrismLib.UI in a method it calls.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void TickUi()
+        {
+            PrismLib.Bootstrap.PrismGate.Tick("CamDisplay", "PrismMods.CamDisplay");
+            InputCheck.Tick();
+            // Our own keys and the Prism polls read real input even while a window withholds it.
+            PrismLib.UI.Toolkit.InputGate.Exempt(_polls);
         }
 
         private static void Polls()
