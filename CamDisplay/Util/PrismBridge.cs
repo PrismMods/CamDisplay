@@ -27,7 +27,7 @@ namespace CamDisplay
         private static SettingsPanel _settings;
         private static object _suite;   // SuiteShell, which an older PrismLib.UI lacks: named only in the NoInlining helpers
         private static bool? _suiteOk;
-        private static int _devicePoll;
+        private static float _nextDevicePoll;
         private static string _deviceKey = "";
         private static bool _editorAll;   // the editor shows every mod's targets (we host it)
 
@@ -196,7 +196,8 @@ namespace CamDisplay
             try { if (_settings != null && _settings.Visible) _settings.Tick(); } catch (Exception e) { Log.Error("settings tick", e); }
             if (!SettingsOpen) return;
             // A camera plugged in or out while the window is open: every 2 s is plenty.
-            if (++_devicePoll % 120 != 0 || Main.Feed == null) return;
+            if (Time.unscaledTime < _nextDevicePoll || Main.Feed == null) return;
+            _nextDevicePoll = Time.unscaledTime + 2f;
             string key = string.Join("|", Main.Feed.Devices());
             if (key != _deviceKey) { _deviceKey = key; RefreshSettings(); }
         }

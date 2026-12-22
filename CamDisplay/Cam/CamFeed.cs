@@ -168,7 +168,7 @@ namespace CamDisplay
                 _problem = false;
                 SetStatus(_okStatus);
             }
-            catch (Exception e) { Log.Error("camera start failed", e); SetStatus("Camera failed to start"); _tex = null; }
+            catch (Exception e) { Log.Error("camera start failed", e); SetStatus("Camera failed to start"); if (_tex != null) UnityEngine.Object.Destroy(_tex); _tex = null; }
         }
 
         private void SetStatus(string s)
