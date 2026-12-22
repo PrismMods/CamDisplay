@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The camera as a Quartz addon: the mod's own camera code, with Quartz's menu and layout around it.
+       QuartzSdk is the sdk folder of a Quartz checkout that has QuartzAddon.dll in it. -->
+  <PropertyGroup>
+    <QuartzSdk Condition="'$(QuartzSdk)' == ''">$(MSBuildThisFileDirectory)../../Quartz/Quartz/sdk</QuartzSdk>
+  </PropertyGroup>
+  <Import Project="$(QuartzSdk)/QuartzAddon.props" />
+  <PropertyGroup>
+    <!-- Not "CamDisplay": the runtime would hand back the mod's assembly when both are installed. -->
+    <AssemblyName>CamDisplayAddon</AssemblyName>
+    <RootNamespace>CamDisplay</RootNamespace>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Info.json')), '"Version": "([0-9.]+)').Groups.get_Item(1).Value)</Version>
+    <DebugType>none</DebugType>
+    <!-- Log.Path: the addon logs to Quartz's log only. -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(ManagedDir)/UnityEngine.IMGUIModule.dll</HintPath></Reference>
+    <Compile Include="../CamDisplay/Core/*.cs" LinkBase="Core" />
+    <Compile Include="../CamDisplay/Cam/CamFeed.cs;../CamDisplay/Cam/SceneWatch.cs" LinkBase="Cam" />
+    <Compile Include="../CamDisplay/Mac/MacPatch.cs;../CamDisplay/Mac/Launcher.cs" LinkBase="Mac" />
+    <Compile Include="../CamDisplay/Util/Log.cs" LinkBase="Util" />
+    <EmbeddedResource Include="ko-KR.json" LogicalName="CamDisplay.ko-KR.json" />
+    <EmbeddedResource Include="../tools/mac-camera-patch.sh" LogicalName="CamDisplay.mac-camera-patch.sh" />
+    <EmbeddedResource Include="../native/launch/CamDisplayLaunch" LogicalName="CamDisplay.CamDisplayLaunch" />
+  </ItemGroup>
+  <Target Name="RequireLauncher" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)../native/launch/CamDisplayLaunch')" Text="native/launch/CamDisplayLaunch is missing: run native/launch/build.sh first" />
+  </Target>
+</Project>

@@ -1,6 +1,7 @@
 bin/
 obj/
 *.zip
+*.qaddon
 native/launch/CamDisplayLaunch
 tools/CamProbe/CamProbe.dll
 lib/*.dll

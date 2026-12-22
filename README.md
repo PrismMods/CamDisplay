@@ -21,6 +21,22 @@ Supports ADOFAI 3.3 and later (tested on 3.4.0, macOS). ADOFAI 2.x is not suppor
 **UnityModManager**: extract `CamDisplayUmm.zip` into `…/A Dance of Fire and Ice/Mods/` (or
 `UMMMods/` under MelonLoader's UMM bridge). Install only one of the two.
 
+**Quartz addon**: if you use [Quartz](https://github.com/PrismMods/Quartz), you can add the camera to
+Quartz instead of installing the mod. Use the mod or the addon, not both.
+
+1. Download `CamDisplayAddon.qaddon`.
+2. In the game, open Quartz's menu, then **Addons**, press **Add Addon** and pick the file.
+3. On a Mac, press **Set Up on This Mac** under CamDisplay on that page and follow the steps it shows.
+
+The camera then appears while you play. Its settings are on the **CamDisplay** page of Quartz's menu, and
+you move and resize it where you arrange Quartz's other overlays.
+
+To put the camera in your key viewer, open the key viewer's layout editor and choose **Add Camera** where
+you add keys. It moves, resizes and layers like any other element, and the separate camera picture hides
+while the key viewer shows it.
+
+The addon needs a Quartz version with camera support. An older one says so on the Addons page.
+
 ## macOS: enabling the camera
 
 macOS blocks the camera for ADOFAI as shipped: the game is not signed to ask for it, and when
@@ -74,5 +90,8 @@ runs every check and builds both zips. Offline tests: `tools/test.sh` (core),
 `native/launch/test.sh` (launcher), `tools/test-mac-camera-patch.sh` (patch, on a throwaway
 app bundle). A Debug build runs an in-game self-test when `UserData/CamDisplay/selftest` (or the
 UMM mod folder's `selftest`) exists.
+
+The Quartz addon is in `Addon/`: `dotnet build Addon -c Release -p:DeployToGame=true` builds it against the
+Quartz checkout beside this one and installs it into the local game.
 
 GPL-3.0.
