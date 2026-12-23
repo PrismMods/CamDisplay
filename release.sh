@@ -31,7 +31,7 @@ bash tools/test.sh
 bash tools/test-mac-camera-patch.sh
 
 for T in ML UMM; do
-    xbuild CamDisplay/CamDisplay.csproj /p:Configuration=Release /p:LoaderTarget=$T /p:GameRoot="$G" /verbosity:quiet > /dev/null
+    dotnet build CamDisplay/CamDisplay.csproj -c Release -v quiet -p:LoaderTarget=$T -p:GameRoot="$G"
 done
 ML=CamDisplay/bin/Release/CamDisplay.dll
 UMM=CamDisplay/bin/umm/Release/CamDisplayUmm.dll

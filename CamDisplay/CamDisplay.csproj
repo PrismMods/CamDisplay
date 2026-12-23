@@ -1,18 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-    <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props"
-        Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-        <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-        <ProjectGuid>{7C1D5A20-3B8E-4F61-9E2A-CA0D15B1A7E3}</ProjectGuid>
-        <OutputType>Library</OutputType>
-        <AppDesignerFolder>Properties</AppDesignerFolder>
-        <RootNamespace>CamDisplay</RootNamespace>
-        <AssemblyName>CamDisplay</AssemblyName>
-        <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-        <FileAlignment>512</FileAlignment>
-        <Deterministic>true</Deterministic>
+        <TargetFramework>net48</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <GameRoot Condition=" '$(GameRoot)' == '' ">$(HOME)/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice</GameRoot>
         <AdofaiManaged Condition=" '$(AdofaiManaged)' == '' ">$(GameRoot)/ADanceOfFireAndIce.app/Contents/Resources/Data/Managed</AdofaiManaged>
         <!-- Celestine carries all three; else the separate loaders' own folders. -->
@@ -27,25 +18,10 @@
              distinct assembly name: under MelonLoader's UMM bridge, a second "CamDisplay" would
              resolve to the already-loaded ML assembly (Quartz hit this). -->
         <LoaderTarget Condition=" '$(LoaderTarget)' == '' ">ML</LoaderTarget>
-        <OutputPath>bin\$(Configuration)\</OutputPath>
-    </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-        <DebugSymbols>true</DebugSymbols>
-        <DebugType>full</DebugType>
-        <Optimize>false</Optimize>
-        <DefineConstants>DEBUG;TRACE</DefineConstants>
-        <WarningLevel>4</WarningLevel>
-    </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-        <DebugType>pdbonly</DebugType>
-        <Optimize>true</Optimize>
-        <DefineConstants>TRACE</DefineConstants>
-        <WarningLevel>4</WarningLevel>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(LoaderTarget)' == 'UMM' ">
         <DefineConstants>$(DefineConstants);CAMDISPLAY_UMM</DefineConstants>
         <AssemblyName>CamDisplayUmm</AssemblyName>
-        <BaseIntermediateOutputPath>obj\umm\</BaseIntermediateOutputPath>
         <IntermediateOutputPath>obj\umm\$(Configuration)\</IntermediateOutputPath>
         <OutputPath>bin\umm\$(Configuration)\</OutputPath>
     </PropertyGroup>
@@ -86,39 +62,10 @@
         <Reference Include="UnityModManager"><HintPath>$(UmmDll)</HintPath></Reference>
     </ItemGroup>
     <ItemGroup>
-        <Compile Include="Properties\AssemblyInfo.cs" />
-        <Compile Include="Main.cs" />
-        <Compile Include="LoaderMl.cs" />
-        <Compile Include="LoaderUmm.cs" />
-        <Compile Include="Util\Log.cs" />
-        <Compile Include="Util\PrismBootstrap.cs" />
-        <Compile Include="Core\CamSettings.cs" />
-        <Compile Include="Core\CamContext.cs" />
-        <Compile Include="Core\CamGeometry.cs" />
-        <Compile Include="Core\CamModes.cs" />
-        <Compile Include="Core\MacPatchPlan.cs" />
-        <Compile Include="Cam\CamFeed.cs" />
-        <Compile Include="Cam\CamView.cs" />
-        <Compile Include="Cam\SceneWatch.cs" />
-        <Compile Include="Util\PrismBridge.cs" />
-        <Compile Include="Util\PrismGate.cs" />
-        <Compile Include="UI\SettingsRows.cs" />
-        <Compile Include="UI\CamSuite.cs" />
-        <Compile Include="Dev\SelfTest.cs" />
-        <Compile Include="Mac\MacPatch.cs" />
-        <Compile Include="Mac\Launcher.cs" />
-        <Compile Include="Mac\MacRows.cs" />
-        <Compile Include="Mac\InputCheck.cs" />
-        <Compile Include="Mac\MacCamModes.cs" />
-    </ItemGroup>
-    <ItemGroup>
-        <!-- xbuild drops an extensionless resource, so the launcher is embedded from a .bin copy. -->
-        <EmbeddedResource Include="$(IntermediateOutputPath)CamDisplayLaunch.bin"><LogicalName>CamDisplay.CamDisplayLaunch</LogicalName></EmbeddedResource>
+        <EmbeddedResource Include="..\native\launch\CamDisplayLaunch"><LogicalName>CamDisplay.CamDisplayLaunch</LogicalName></EmbeddedResource>
         <EmbeddedResource Include="..\tools\mac-camera-patch.sh"><LogicalName>CamDisplay.mac-camera-patch.sh</LogicalName></EmbeddedResource>
     </ItemGroup>
-    <Target Name="RequireLauncher" BeforeTargets="BeforeBuild">
+    <Target Name="RequireLauncher" BeforeTargets="PrepareForBuild">
         <Error Condition="!Exists('$(MSBuildProjectDirectory)/../native/launch/CamDisplayLaunch')" Text="native/launch/CamDisplayLaunch is missing: run native/launch/build.sh first" />
-        <Copy SourceFiles="$(MSBuildProjectDirectory)/../native/launch/CamDisplayLaunch" DestinationFiles="$(IntermediateOutputPath)CamDisplayLaunch.bin" SkipUnchangedFiles="true" />
     </Target>
-    <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

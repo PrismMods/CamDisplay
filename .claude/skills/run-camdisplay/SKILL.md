@@ -18,7 +18,7 @@ $QB ./deploy.sh UMM                  # force a loader; the other loader's copy i
 
 `deploy.sh` (ML) installs `Mods/CamDisplay.dll`, `UserLibs/PrismLib.UI.dll` + `Facet.0.2.dll`, and
 `UserData/CamDisplay/PrismLib.bundle` (never `PrismLib.dll`: it would load twice). Afterwards
-`$R copies` should show no MISMATCH. On failure its own xbuild log is `build/deploy-xbuild.log`.
+`$R copies` should show no MISMATCH. On failure its own build log is `build/deploy-build.log`.
 
 ## In-game self-test (DEBUG build only)
 

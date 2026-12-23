@@ -12,8 +12,8 @@ T=${1:-}
 [ -f lib/Facet.0.2.dll ] || { echo "lib/Facet.0.2.dll is missing. On a dev machine PrismLib's ./dev.sh puts it here (its tools/update-facet.sh refreshes only PrismLib's lib/); otherwise it comes with the next PrismLib release, through lib/update-prismlib.sh." >&2; exit 1; }
 [ -f native/launch/CamDisplayLaunch ] || native/launch/build.sh   # embedded into the mod
 # Quiet on success; on failure, show the compiler errors instead of exiting silently.
-xbuild CamDisplay/CamDisplay.csproj /p:LoaderTarget="$T" /p:GameRoot="$G" /verbosity:quiet > build/deploy-xbuild.log 2>&1 \
-    || { grep -E ': error ' build/deploy-xbuild.log >&2; echo "build failed; nothing deployed" >&2; exit 1; }
+dotnet build CamDisplay/CamDisplay.csproj -c Debug -p:LoaderTarget="$T" -p:GameRoot="$G" > build/deploy-build.log 2>&1 \
+    || { grep -E ': error ' build/deploy-build.log >&2; echo "build failed; nothing deployed" >&2; exit 1; }
 
 if [ "$T" = ML ]; then
     rm -rf "$G/UMMMods/CamDisplay"
