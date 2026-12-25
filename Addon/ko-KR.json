@@ -5,7 +5,7 @@
     "ADDON_CAMDISPLAY_CAMERA_SECTION": "카메라",
     "ADDON_CAMDISPLAY_CAMERA": "카메라",
     "ADDON_CAMDISPLAY_CAMERA_LABEL": "카메라",
-    "DESC_ADDON_CAMDISPLAY_CAMERA": "Automatic은 처음 찾은 카메라를 씁니다.",
+    "DESC_ADDON_CAMDISPLAY_CAMERA": "Automatic은 처음 찾은 카메라를 쓰고, 가상 카메라는 다른 카메라가 없을 때만 씁니다.",
     "ADDON_CAMDISPLAY_RESOLUTION": "해상도",
     "ADDON_CAMDISPLAY_RESOLUTION_LABEL": "해상도",
     "DESC_ADDON_CAMDISPLAY_RESOLUTION": "화면 크기와 초당 프레임입니다. 게임이 끊기면 가장 작은 걸 고르십시오.",

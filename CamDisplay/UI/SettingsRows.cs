@@ -29,7 +29,8 @@ namespace CamDisplay
             {
                 Owner = Page, Page = Page, Group = "Camera", Label = "Camera", Kind = SettingControl.Choice,
                 Options = devices,
-                Get = () => Math.Max(0, Array.IndexOf(devices, feed?.Device ?? s.Camera)),
+                // With the camera off, the one that would open.
+                Get = () => Math.Max(0, Array.IndexOf(devices, feed != null && feed.HasCamera ? feed.Device : CamContext.PickDevice(s.Camera, devices, out _))),
                 Set = v => { int i = Convert.ToInt32(v); if (i >= 0 && i < devices.Length && devices[i] != "(no camera found)") { s.Camera = devices[i]; Changed(restart: true); PrismBridge.RefreshSettings(); } },
             };
             yield return new SettingRow

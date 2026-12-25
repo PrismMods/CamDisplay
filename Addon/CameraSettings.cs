@@ -12,7 +12,7 @@ namespace CamDisplay
 
         [Section("Camera")]
         [Choices(From = nameof(Cameras))]
-        [Desc("Automatic uses the first camera found.")]
+        [Desc("Automatic uses the first camera found, and a virtual one only when there is no other.")]
         public string Camera = FirstFound;
 
         [Choices(From = nameof(Resolutions))]

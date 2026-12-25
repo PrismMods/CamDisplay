@@ -1,3 +1,5 @@
+using System;
+
 namespace CamDisplay
 {
     internal enum CamContextKind { Gameplay, Menu, LevelSelect, Editor }
@@ -29,7 +31,8 @@ namespace CamDisplay
             }
         }
 
-        /// The saved camera if it is still there, else the first (fellBack when a saved one was lost).
+        /// The saved camera if it is still there, else the first real one (fellBack when a saved one was lost).
+        /// OBS Virtual Camera can be listed first, and shows nothing unless OBS is running it.
         internal static string PickDevice(string saved, string[] devices, out bool fellBack)
         {
             fellBack = false;
@@ -39,6 +42,8 @@ namespace CamDisplay
                 foreach (var d in devices) if (d == saved) return d;
                 fellBack = true;
             }
+            // ponytail: goes by the name; add the ones that do not say "virtual" (XSplit VCam) when somebody hits one.
+            foreach (var d in devices) if (d.IndexOf("virtual", StringComparison.OrdinalIgnoreCase) < 0) return d;
             return devices[0];
         }
     }

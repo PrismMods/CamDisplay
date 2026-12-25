@@ -58,6 +58,11 @@ static class CamDisplayTest
         Check(CamContext.PickDevice("Gone", new[] { "FaceTime HD Camera" }, out fb) == "FaceTime HD Camera" && fb, "falls back to the first device");
         Check(CamContext.PickDevice("", new[] { "FaceTime HD Camera" }, out fb) == "FaceTime HD Camera" && !fb, "no saved camera picks the first without calling it a fallback");
         Check(CamContext.PickDevice("x", new string[0], out fb) == null, "no devices gives null");
+        var obsFirst = new[] { "OBS Virtual Camera", "FaceTime HD Camera" };
+        Check(CamContext.PickDevice("", obsFirst, out fb) == "FaceTime HD Camera" && !fb, "no saved camera skips a virtual one listed first");
+        Check(CamContext.PickDevice("Gone", obsFirst, out fb) == "FaceTime HD Camera" && fb, "a missing saved camera skips it too");
+        Check(CamContext.PickDevice("OBS Virtual Camera", obsFirst, out fb) == "OBS Virtual Camera" && !fb, "a virtual camera the player chose is kept");
+        Check(CamContext.PickDevice("", new[] { "OBS Virtual Camera" }, out fb) == "OBS Virtual Camera", "a virtual camera is used when it is the only one");
 
         Console.WriteLine("geometry");
         var b = CamGeometry.Box(d, 1920, 1080, 1280, 720);
