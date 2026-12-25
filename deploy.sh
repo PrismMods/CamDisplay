@@ -25,10 +25,12 @@ if [ "$T" = ML ]; then
     echo "Deployed ML build to $G/Mods/CamDisplay.dll"
 else
     rm -f "$G/Mods/CamDisplay.dll"
-    D="$G/UMMMods/CamDisplay"
+    # MelonLoader's UMM support reads UMMMods/, native UMM and Celestine read Mods/. The one that holds mods wins.
+    if ls "$G"/UMMMods/*/Info.json > /dev/null 2>&1; then D="$G/UMMMods/CamDisplay"; else D="$G/Mods/CamDisplay"; fi
     mkdir -p "$D"
     cp CamDisplay/bin/umm/Debug/CamDisplayUmm.dll Info.json lib/PrismLib.UI.dll lib/Facet.0.2.dll "$D/"
     cp lib/PrismLib.dll "$D/PrismLib.bundle"
+    cp native/launch/CamDisplayLaunch tools/mac-camera-patch.sh "$D/"   # as release.sh: Celestine Client sets the camera up with these
     cmp -s CamDisplay/bin/umm/Debug/CamDisplayUmm.dll "$D/CamDisplayUmm.dll"
     echo "Deployed UMM build to $D"
 fi
