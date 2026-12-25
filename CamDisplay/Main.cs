@@ -113,9 +113,18 @@ namespace CamDisplay
         private static void TickUi()
         {
             PrismLib.Bootstrap.PrismGate.Tick("CamDisplay", "PrismMods.CamDisplay");
+            SelfUpdate.It.Tick();
             InputCheck.Tick();
             // Our own keys and the Prism polls read real input even while a window withholds it.
             PrismLib.UI.Toolkit.InputGate.Exempt(_polls);
+        }
+
+        // A class of its own, which is not loaded before its first use: Main is, and may be without PrismLib.UI.
+        private static class SelfUpdate
+        {
+            internal static readonly PrismLib.UI.ModUpdate It = Loader == "ML"
+                ? new PrismLib.UI.ModUpdate("CamDisplay", Version, "CamDisplay", Path.GetDirectoryName(ModsRoot), "", m => Log.Info(m))
+                : new PrismLib.UI.ModUpdate("CamDisplay", Version, "CamDisplayUmm", ModDir, "CamDisplay/", m => Log.Info(m));
         }
 
         private static void Polls()
