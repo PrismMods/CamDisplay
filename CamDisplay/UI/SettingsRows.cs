@@ -66,6 +66,15 @@ namespace CamDisplay
                 Set = _ => PrismBridge.OpenLayoutEditor(),
             };
 
+            if (PrismBridge.Available)
+                yield return new SettingRow
+                {
+                    Owner = Page, Page = Page, Group = "Shortcuts", Label = "Open this window", Kind = SettingControl.Key,
+                    Tooltip = "Click, then press a key together with Ctrl, Alt or Cmd, or one of F1 to F15.",
+                    Get = () => PrismBridge.SettingsKey.Shown, Set = v => PrismBridge.ChooseSettingsKey((string)v),
+                    Capture = PrismLib.Bootstrap.PrismSettingRows.Capturer(() => PrismBridge.SettingsKey.Shown, v => PrismBridge.ChooseSettingsKey((string)v), true),
+                };
+
             if (Extra != null) foreach (var r in Extra()) yield return r;
         }
 

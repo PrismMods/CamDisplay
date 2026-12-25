@@ -174,7 +174,7 @@ namespace CamDisplay
             {
                 Group = r.Group, Label = r.Label, Tooltip = r.Tooltip, Kind = (Facet.FieldKind)r.Kind,
                 Get = get != null && r.Kind == SettingControl.Info ? info : get,
-                Set = r.Set, Min = r.Min, Max = r.Max, Options = r.Options, ActionLabel = r.ActionLabel,
+                Set = r.Kind == SettingControl.Key ? null : r.Set, Capture = r.Capture, Min = r.Min, Max = r.Max, Options = r.Options, ActionLabel = r.ActionLabel,
             };
         }
 

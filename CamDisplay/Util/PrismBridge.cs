@@ -53,7 +53,8 @@ namespace CamDisplay
             Version.TryParse((version ?? "0.0.0").Split('-')[0], out v);
             var me = PrismLib.Prism.Register("CamDisplay", v ?? new Version(0, 0, 0));
             _me = me;
-            me.BindKey("Settings", (int)KeyCode.C, PrismLib.KeyMods.Alt, "Open CamDisplay settings");
+            PrismLib.Keys.KeyName = i => ((KeyCode)i).ToString();
+            me.BindKey("Settings", (int)KeyCode.C, PrismLib.KeyMods.Alt, "Open CamDisplay settings");   // or what the player chose
             me.DescribeLayout(new[] { ToLayoutTarget(CamTarget()) });
             _editorClaim = me.ClaimState(PrismLib.StateKey.LayoutEditor, "shared layout editor");
             if (_editorClaim != null && !_hooked)
@@ -72,6 +73,21 @@ namespace CamDisplay
             Describe(me);
         }
 
+        /* Alt+C until the player chooses another, in the Prism family (Alt+T Topaz, Alt+P Prism settings, Alt+D debug):
+           the game and its editor use Ctrl chords (Ctrl+S saves the level), never Alt, and Topaz lets Alt chords through
+           its menu's key block. PrismLib keeps the choice. */
+        private const string SettingsSlot = "keys.CamDisplay.Settings";
+        internal static readonly PrismLib.Bootstrap.PrismShortcut SettingsKey =
+            new PrismLib.Bootstrap.PrismShortcut("Alt+C", () => Available ? Chosen(SettingsSlot) : null);
+        [MethodImpl(MethodImplOptions.NoInlining)] private static string Chosen(string slot) => PrismLib.Config.Get(slot);
+
+        // Keys.Choose is newer than a PrismLib another mod may have loaded: there the shortcut stays as it is.
+        internal static void ChooseSettingsKey(string chord)
+        {
+            if (Available) try { Choose(SettingsSlot, chord); } catch (Exception e) { Log.Info("shortcut not changed: " + e.Message); }
+        }
+        [MethodImpl(MethodImplOptions.NoInlining)] private static void Choose(string slot, string chord) => PrismLib.Keys.Choose(slot, chord);
+
         // Mirror the rows into PrismLib's registry so cross-mod search finds them.
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void Describe(object handle)
@@ -87,12 +103,15 @@ namespace CamDisplay
                     case SettingControl.Bool: kind = PrismLib.SettingKind.Bool; break;
                     case SettingControl.Choice: kind = PrismLib.SettingKind.Enum; break;
                     case SettingControl.Action: kind = PrismLib.SettingKind.Action; break;
+                    case SettingControl.Key: kind = PrismLib.SettingKind.Shortcut; break;
                     default: kind = PrismLib.SettingKind.Text; break;
                 }
+                // Beside every other mod's in Prism · Settings, where "this window" would be that one.
+                bool menu = r.Kind == SettingControl.Key;
                 list.Add(new PrismLib.SettingEntry
                 {
                     Id = "camdisplay." + (r.Group + "." + r.Label).ToLowerInvariant().Replace(' ', '-'),
-                    Kind = kind, Label = r.Label, Tooltip = r.Tooltip, Page = r.Page, Group = r.Group,
+                    Kind = kind, Label = menu ? "CamDisplay menu" : r.Label, Tooltip = r.Tooltip, Page = menu ? "Shortcuts" : r.Page, Group = menu ? null : r.Group,
                     Keywords = new[] { "cam", "camera", "hand cam", "webcam" }, Order = order++,
                     Get = r.Get ?? (() => null), Set = r.Set, Options = r.Options, ActionLabel = r.ActionLabel,
                 });

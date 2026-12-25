@@ -27,7 +27,7 @@ namespace CamDisplay
             Version = version; Loader = loader;
             try { Directory.CreateDirectory(dataDir); } catch { }
             Log.Path = Path.Combine(dataDir, "CamDisplayLog.txt");
-            Log.Info("CamDisplay " + version + " loaded via " + loader + "; settings: " + SettingsChord);
+            Log.Info("CamDisplay " + version + " loaded via " + loader + "; settings: " + PrismBridge.SettingsKey.Shown);
             // 7th Beat Games' modding rules: the game's own log must say it is modded.
             Debug.Log("This game is modded (CamDisplay " + version + ").");
             InputCheck.Install();   // before any scene: the game starts its keyboard hook in the first one
@@ -88,7 +88,7 @@ namespace CamDisplay
         internal static void OnGui()
         {
             if (!Active) { GUILayout.Label("CamDisplay is off: the camera is not used."); return; }
-            if (GUILayout.Button("Open CamDisplay settings (" + SettingsChord + ")", GUILayout.Width(320f))) PrismBridge.ToggleSettings();
+            if (GUILayout.Button("Open CamDisplay settings (" + PrismBridge.SettingsKey.Shown + ")", GUILayout.Width(320f))) PrismBridge.ToggleSettings();
         }
 
         /* A PrismLib.UI whose Facet was missing when its reference was first resolved fails the same
@@ -130,37 +130,14 @@ namespace CamDisplay
         private static void Polls()
         {
             PrismBridge.Tick();
-            if (SettingsKeyDown()) PrismBridge.ToggleSettings();
+            bool settings = PrismBridge.SettingsKey.Pressed();   // asked every frame
+            PrismLib.Bootstrap.PrismSettingRows.Tick();
+            if (settings && !PrismLib.Bootstrap.PrismSettingRows.Capturing) PrismBridge.ToggleSettings();
             // Escape closes the top Prism window (only when one is open); the wheel has to be fed
             // by hand, this game's input module does not forward it to UI Toolkit.
             if (Input.GetKeyDown(KeyCode.Escape) && PrismLib.UI.Toolkit.Ui.AnyWindowOpen) PrismLib.UI.Toolkit.Ui.CloseTop();
             PrismLib.UI.Toolkit.Ui.TickWheel(Input.mousePosition, Input.mouseScrollDelta.y);
         }
-
-        /* Alt+C, in the Prism family (Alt+T Topaz, Alt+P Prism settings, Alt+D debug): the game and
-           its editor use Ctrl chords (Ctrl+S saves the level), never Alt, and Topaz lets Alt chords
-           through its menu's key block. On macOS Unity drops some letters while Option is held, so
-           the keys are read through PrismLib.UI's MacKeys (the window server) when it is there. */
-        internal const string SettingsChord = "Alt+C";
-        private static bool SettingsKeyDown() =>
-            KeyDown(KeyCode.C) && (KeyHeld(KeyCode.LeftAlt) || KeyHeld(KeyCode.RightAlt));
-
-        // MacKeys is newer than some PrismLib.UI copies another mod may have loaded: fall back to Input.
-        private static bool _noMacKeys;
-        private static bool KeyDown(KeyCode k)
-        {
-            if (!_noMacKeys) try { return MacKeyDown(k); } catch (Exception) { _noMacKeys = true; }
-            return Input.GetKeyDown(k);
-        }
-        private static bool KeyHeld(KeyCode k)
-        {
-            if (!_noMacKeys) try { return MacKeyHeld(k); } catch (Exception) { _noMacKeys = true; }
-            return Input.GetKey(k);
-        }
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static bool MacKeyDown(KeyCode k) => PrismLib.UI.Toolkit.MacKeys.Down(k);
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static bool MacKeyHeld(KeyCode k) => PrismLib.UI.Toolkit.MacKeys.Held(k);
 
         internal static void Shutdown()
         {
