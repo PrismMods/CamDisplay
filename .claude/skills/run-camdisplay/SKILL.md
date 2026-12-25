@@ -19,6 +19,8 @@ $QB ./deploy.sh UMM                  # force a loader; the other loader's copy i
 `deploy.sh` (ML) installs `Mods/CamDisplay.dll`, `UserLibs/PrismLib.UI.dll` + `Facet.0.2.dll`, and
 `UserData/CamDisplay/PrismLib.bundle` (never `PrismLib.dll`: it would load twice). Afterwards
 `$R copies` should show no MISMATCH. On failure its own build log is `build/deploy-build.log`.
+The UMM build goes to `UMMMods/CamDisplay` when `UMMMods/` holds mods (MelonLoader's UMM support), else to
+`Mods/CamDisplay` (native UMM, Celestine), with the two camera setup files Celestine Client looks for.
 
 ## In-game self-test (DEBUG build only)
 
@@ -66,3 +68,14 @@ The user-facing flow is in `README.md` › "macOS: enabling the camera". Script:
 `~/Library/Application Support/CamDisplay/signing`; backups in `…/sig-backup`; its log is
 `UserData/CamDisplay/mac-camera-patch.log`). Never re-sign a running game. Background and the
 Input Monitoring trap: memories `macos-webcam-tcc` and `macos-resign-breaks-async-input`.
+
+## "The camera does not work" (Windows has never been tested here)
+
+Ask for `CamDisplayLog.txt` (UMM and Celestine: `Mods/CamDisplay/`; MelonLoader: `UserData/CamDisplay/`). No
+file means the mod never loaded: wrong zip or folder. Otherwise read it in this order: `loaded via … on <OS>`,
+`cameras: …`, `Unity: …` (its webcam errors; `Play()` only logs them, it does not throw), `camera '…' started`,
+`frames from '…': WxH`, `status: …`, `context …: cam shown|hidden`. 0.2.0 and older lack `cameras`, `Unity` and
+`frames`; for those the errors are only in Unity's `Player.log`. Unity has no camera permission step on
+Windows (`HasUserAuthorization` is always true there), and with no camera chosen 0.2.0 opens the first one
+listed, which can be OBS Virtual Camera (it is on the dev Mac): nothing to see unless OBS runs it. Later builds
+skip cameras named "virtual" unless chosen or alone (`CamContext.PickDevice`).
