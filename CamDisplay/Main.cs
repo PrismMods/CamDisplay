@@ -27,7 +27,7 @@ namespace CamDisplay
             Version = version; Loader = loader;
             try { Directory.CreateDirectory(dataDir); } catch { }
             Log.Path = Path.Combine(dataDir, "CamDisplayLog.txt");
-            Log.Info("CamDisplay " + version + " loaded via " + loader + "; settings: " + PrismBridge.SettingsKey.Shown);
+            Log.Info("CamDisplay " + version + " loaded via " + loader + " on " + SystemInfo.operatingSystem + "; settings: " + PrismBridge.SettingsKey.Shown);
             // 7th Beat Games' modding rules: the game's own log must say it is modded.
             Debug.Log("This game is modded (CamDisplay " + version + ").");
             InputCheck.Install();   // before any scene: the game starts its keyboard hook in the first one

@@ -97,6 +97,7 @@ namespace CamDisplay
             if (_tex == null) return;
             if (_tex.isPlaying && _tex.width > 16)
             {
+                if (!_wasPlaying) Log.Info("frames from '" + Device + "': " + _tex.width + "x" + _tex.height);
                 _wasPlaying = true;
                 _reportedStop = false;
                 if (_problem) { _problem = false; SetStatus(_okStatus); }   // frames again: clear the warning
@@ -120,7 +121,7 @@ namespace CamDisplay
                 _wasPlaying = false;
                 Restarts++;
                 float t0 = Time.realtimeSinceStartup;
-                _tex.Play();
+                Play();
                 _openedAt = Time.realtimeSinceStartup;
                 Log.Info("camera stopped by a scene change; restarted " + LastRestartLag + " frame(s) after it (Play took "
                          + ((_openedAt - t0) * 1000f).ToString("0") + " ms)");
@@ -153,14 +154,16 @@ namespace CamDisplay
         private void Open()
         {
             bool fellBack;
-            string name = CamContext.PickDevice(_s.Camera, Devices(), out fellBack);
+            string[] devices = Devices();
+            Log.Info("cameras: " + (devices.Length == 0 ? "none" : string.Join(", ", devices)));
+            string name = CamContext.PickDevice(_s.Camera, devices, out fellBack);
             if (name == null) { SetStatus(Application.HasUserAuthorization(UserAuthorization.WebCam) ? "No camera found" : DeniedText()); return; }
             Device = name;
             try
             {
                 _tex = new WebCamTexture(name, _s.Width, _s.Height, _s.Fps);
                 float t0 = Time.realtimeSinceStartup;
-                _tex.Play();
+                Play();
                 _openedAt = Time.realtimeSinceStartup;
                 Log.Info("camera '" + name + "' started (" + _s.Width + "x" + _s.Height + "@" + _s.Fps
                          + "), Play took " + ((Time.realtimeSinceStartup - t0) * 1000f).ToString("0") + " ms");
@@ -169,6 +172,15 @@ namespace CamDisplay
                 SetStatus(_okStatus);
             }
             catch (Exception e) { Log.Error("camera start failed", e); SetStatus("Camera failed to start"); if (_tex != null) UnityEngine.Object.Destroy(_tex); _tex = null; }
+        }
+
+        // Unity logs a camera that will not start and never throws, so whatever it says during Play goes to our log too.
+        private void Play()
+        {
+            Application.LogCallback hear = (m, stack, type) => { if (type != LogType.Log) Log.Info("Unity: " + m); };
+            Application.logMessageReceived += hear;
+            try { _tex.Play(); }
+            finally { Application.logMessageReceived -= hear; }
         }
 
         private void SetStatus(string s)
