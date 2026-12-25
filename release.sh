@@ -35,7 +35,6 @@ for T in ML UMM; do
 done
 ML=CamDisplay/bin/Release/CamDisplay.dll
 UMM=CamDisplay/bin/umm/Release/CamDisplayUmm.dll
-"${PRISMLIB:-../PrismLib}"/tools/check-bridge.sh "$PWD/$UMM" CamDisplay.PrismBridge Init Tick TickAnim OpenLayoutEditor Shutdown CamTarget ToggleSettings RefreshSettings
 for d in "$ML" "$UMM"; do
     if strings "$d" | grep -q 'SELFTEST'; then echo "ERROR: $d contains the DEBUG self-test" >&2; exit 1; fi
 done
@@ -50,6 +49,8 @@ cp lib/PrismLib.UI.dll lib/Facet.0.2.dll build/stage/ml/UserLibs/
 cp lib/PrismLib.dll build/stage/ml/UserData/CamDisplay/PrismLib.bundle   # never a .dll (PrismLib/CLAUDE.md)
 cp "$UMM" Info.json lib/PrismLib.UI.dll lib/Facet.0.2.dll build/stage/umm/CamDisplay/
 cp lib/PrismLib.dll build/stage/umm/CamDisplay/PrismLib.bundle
+# On the staged folder, where PrismLib.UI.dll sits beside the mod as it ships: dotnet build leaves it out of bin/.
+"${PRISMLIB:-../PrismLib}"/tools/check-bridge.sh "$PWD/build/stage/umm/CamDisplay/CamDisplayUmm.dll" CamDisplay.PrismBridge Init Tick TickAnim OpenLayoutEditor Shutdown CamTarget ToggleSettings RefreshSettings
 # Celestine Client sets the camera up with these before the game first runs.
 for d in build/stage/ml/UserData/CamDisplay build/stage/umm/CamDisplay; do
     cp native/launch/CamDisplayLaunch tools/mac-camera-patch.sh "$d/"
