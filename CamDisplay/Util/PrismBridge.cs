@@ -186,13 +186,14 @@ namespace CamDisplay
         // PrismLib's animation duration and smooth scrolling -> every Facet window. Each copy is newer than a
         // PrismLib or PrismLib.UI another mod may have loaded, so each has its own guard: a miss stops only that
         // copy for the session (an old PrismLib without AnimDuration must not stop the smooth copy).
-        private static bool _animGone, _smoothGone, _sizesGone;
+        private static bool _animGone, _smoothGone, _sizesGone, _loadGone;
         internal static void TickAnim()
         {
             if (!Available) return;
             if (!_animGone) { try { SetAnim(AnimMs()); } catch (Exception) { _animGone = true; } }
             if (!_smoothGone) { try { SetSmooth(SmoothOn(SmoothRaw())); } catch (Exception) { _smoothGone = true; } }
             if (!_sizesGone) { try { CopySizes(); } catch (Exception) { _sizesGone = true; } }
+            if (!_loadGone) { try { CopyLoading(); } catch (Exception) { _loadGone = true; } }
         }
         [MethodImpl(MethodImplOptions.NoInlining)] private static int AnimMs() => PrismLib.Prism.AnimDuration;
         [MethodImpl(MethodImplOptions.NoInlining)] private static void SetAnim(int ms) => PrismLib.UI.Toolkit.Anim.Duration = ms;
@@ -205,6 +206,12 @@ namespace CamDisplay
         {
             PrismLib.UI.Toolkit.WindowSizes.List = PrismLib.Config.Get(PrismLib.Prism.WindowSizesKey);
             PrismLib.UI.Toolkit.WindowSizes.Ratio = PrismLib.Config.Get(PrismLib.Prism.WindowRatioKey);
+        }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void CopyLoading()
+        {
+            PrismLib.UI.Toolkit.LoadBar.Logo = PrismLib.Prism.LoadingLogo;
+            PrismLib.UI.Toolkit.LoadBar.Bar = PrismLib.Prism.LoadingBar;
         }
         // PrismLib's rule: off only for a trimmed "0" or "false" (any case); missing, empty or anything else is on,
         // so not Config.GetBool, which reads garbage as off.
