@@ -35,7 +35,7 @@ To put the camera in your key viewer, open the key viewer's layout editor and ch
 you add keys. It moves, resizes and layers like any other element, and the separate camera picture hides
 while the key viewer shows it.
 
-The addon needs a Quartz version with camera support. An older one says so on the Addons page.
+The addon is not in the releases yet: it needs a Quartz version with camera support, which is not out yet.
 
 ## macOS: enabling the camera
 

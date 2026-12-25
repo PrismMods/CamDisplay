@@ -56,7 +56,8 @@ AssemblyInfo, MelonInfo and Info.json. It ships the latest PUBLISHED PrismLib
 the local PrismLib build for a check. The user decides versions. Commits: `agents/commits.md`.
 The bridge check runs `../PrismLib/tools/check-bridge.sh`; pull that checkout first if it lags origin
 (it did on 2026-11-17 and still probed Facet 0.1), or point `PRISMLIB=` at another one. Publish:
-push main + tag `v<ver>`, then `gh release create v<ver> --verify-tag [--prerelease] CamDisplay.zip CamDisplayUmm.zip CamDisplayAddon.qaddon`.
+push main + tag `v<ver>`, then `gh release create v<ver> --verify-tag [--prerelease] CamDisplay.zip CamDisplayUmm.zip`. The Quartz addon is built only
+with `CAMDISPLAY_ADDON=1`: ship it once a published Quartz has addon overlays (alpha-14 does not).
 
 ## macOS camera
 
