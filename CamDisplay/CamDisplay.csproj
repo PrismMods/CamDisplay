@@ -4,6 +4,7 @@
         <LangVersion>latest</LangVersion>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap> <!-- keeps the build machine's folders out of the DLL -->
         <GameRoot Condition=" '$(GameRoot)' == '' ">$(HOME)/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice</GameRoot>
         <AdofaiManaged Condition=" '$(AdofaiManaged)' == '' ">$(GameRoot)/ADanceOfFireAndIce.app/Contents/Resources/Data/Managed</AdofaiManaged>
         <!-- Celestine carries all three; else the separate loaders' own folders. -->
