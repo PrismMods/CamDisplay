@@ -6,7 +6,7 @@ It needs ADOFAI 3.3 or later and is tested on 3.4.0 on macOS. **Linux is unteste
 
 ## Install
 
-Install only one of these. To open the game folder, right-click **A Dance of Fire and Ice** in Steam and choose **Manage** > **Browse local files**.
+Choose one of the two versions below, not both. To open the game folder, right-click **A Dance of Fire and Ice** in Steam and choose **Manage** > **Browse local files**.
 
 ### UnityModManager or Celestine
 
@@ -25,11 +25,11 @@ Install only one of these. To open the game folder, right-click **A Dance of Fir
 6. Drag `UserData/CamDisplay` into the game's `UserData` folder.
 7. Start the game.
 
-Do not drag the zip's `Mods`, `UserLibs` or `UserData` folders themselves: macOS would replace yours.
+Do not drag the `Mods`, `UserLibs` or `UserData` folders themselves out of the zip, because macOS would replace your existing folders.
 
 ### Updates
 
-Click the card that appears in the game, then restart. Update 0.2.0 or earlier once by hand or in Celestine Client.
+When an update card appears in the game, click it, then restart the game. Version 0.2.0 and earlier must be updated once manually or through Celestine Client.
 
 ## Settings
 
@@ -47,9 +47,9 @@ Press **Alt+C** (**Option+C** on a Mac), use the button on CamDisplay's UnityMod
 
 ## macOS: Enabling the Camera
 
-macOS blocks the camera: the game is not signed to ask for it, and macOS asks Steam, which does not have access.
+macOS blocks the camera by default. The game is not signed to request it, so macOS checks Steam instead, and Steam does not have access.
 
-With [Celestine Client](https://prismmods.github.io/celestine/docs/) 3.0 or later, press **Set up** next to the CamDisplay message, then do steps 6 to 8. Without it, do all the steps once:
+With [Celestine Client](https://prismmods.github.io/celestine/docs/) 3.0 or later, press **Set up** next to the CamDisplay message, then follow steps 6 to 8. Without it, follow all eight steps once:
 
 1. In the game, press **Option+C** and open the **macOS** page.
 2. Press **Enable camera**.
@@ -60,17 +60,17 @@ With [Celestine Client](https://prismmods.github.io/celestine/docs/) 3.0 or late
 7. The first time only: open **System Settings** > **Privacy & Security** > **Input Monitoring**, remove the game, and add it again.
 8. Restart the game. Until steps 7 and 8 are done, `Tab` and `F1` to `F12` do not count as hits, and CamDisplay shows a warning.
 
-After a game update, the camera is blocked again: enable it again.
+After a game update, macOS blocks the camera again, and you must repeat this setup.
 
-**What the patch does.** It adds a camera usage line to the game's `Info.plist` and signs the game again with the camera entitlement, using a certificate made once on your Mac (in `~/Library/Application Support/CamDisplay/signing`, not your login keychain), so that macOS keeps the permissions when you patch again.
+**Effect of the patch.** The patch adds a camera usage line to the game's `Info.plist` and signs the game again with the camera entitlement. It uses a certificate that CamDisplay creates once on your Mac, so that macOS keeps the permissions when you patch again. The certificate is in `~/Library/Application Support/CamDisplay/signing`, not in your login keychain.
 
-**To undo it,** press **Remove patch** on the **macOS** page and quit the game, or use Steam's **Verify integrity of game files**. Backups are in `~/Library/Application Support/CamDisplay/sig-backup`.
+**Removal.** Press **Remove patch** on the **macOS** page and quit the game, or use Steam's **Verify integrity of game files**. CamDisplay keeps its backups in `~/Library/Application Support/CamDisplay/sig-backup`.
 
-Any mod that the game loads can then use the camera. CamDisplay keeps the camera open while **Enabled** is on.
+**Camera access.** Once the game is patched, any mod that it loads can use the camera. CamDisplay itself keeps the camera open while **Enabled** is on.
 
 ## Quartz Addon
 
-The [Quartz](https://github.com/PrismMods/Quartz) addon is not released yet: it needs a Quartz version with camera support. Use the mod or the addon, not both.
+The [Quartz](https://github.com/PrismMods/Quartz) addon is not released yet, because it needs a Quartz version with camera support. Use either the mod or the addon, not both.
 
 1. Download `CamDisplayAddon.qaddon`.
 2. In the game, open Quartz's menu, then **Addons**, press **Add Addon** and pick the file.
