@@ -7,3 +7,6 @@ tools/CamProbe/CamProbe.dll
 lib/*.dll
 .superpowers/
 build/
+
+# Agent rules, kept locally
+/agents/
